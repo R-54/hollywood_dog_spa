@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`hollywood_dog_spa` is a React + TypeScript + Vite single-page website being built for a client. Write it as production code. It's at the starting point: `src/App.tsx` renders a placeholder, and none of the folders described under Architecture exist yet. Create them as code needs them. There is no router, state library, data-fetching library, styling framework or test setup, so ask before adding one.
+`hollywood_dog_spa` is a React + TypeScript + Vite single-page website being built for a client. Write it as production code. It's at the starting point: `src/App.tsx` renders a placeholder, and none of the folders described under Architecture exist yet. Create them as code needs them. Styling uses Tailwind CSS (see Styling below). There is no router, state library, data-fetching library or test setup, so ask before adding one.
 
 ## Architecture
 
@@ -15,9 +15,13 @@ src/
 ├── features/
 │   └── <feature_name>/
 │       ├── components/   # components used only by this feature
+│       │   └── <component_name>/
+│       │       └── <ComponentName>.tsx
 │       ├── hooks/        # hooks used only by this feature
 │       └── <FeatureName>.tsx   # the section's entry component, rendered by App.tsx
 ├── components/           # components shared by two or more features
+│   └── <component_name>/
+│       └── <ComponentName>.tsx
 ├── hooks/                # shared hooks that aren't API calls
 ├── api/                  # API request functions and their request/response types
 │   └── hooks/            # hooks that wrap API calls (the usual way features fetch data)
@@ -29,7 +33,12 @@ src/
 ### Where code goes
 
 - **Code belongs to its feature first.** Put a component or hook in `features/<feature_name>/components` or `features/<feature_name>/hooks` when only that feature uses it. Deleting a feature's folder should then remove all of its code and leave no dead code behind.
-- **Move code into a shared folder only when a second feature needs it.** At that point, move it to `src/components/` or `src/hooks/`.
+- **Every component lives in its own folder.** This applies to shared components in `src/components/` and to feature components in `features/<feature_name>/components/`:
+  - Name the folder after the component in snake_case, and the file in PascalCase: `components/button/Button.tsx`, `components/button_link/ButtonLink.tsx`, `features/welcome/components/gold_waves/GoldWaves.tsx`.
+  - Put only that component's files in its folder: the component, its test (`ButtonLink.test.tsx`) and anything only it uses.
+  - Import the component file directly (`import Logo from '../../components/logo/Logo.tsx'`). Don't add `index.ts` barrel files.
+  - A feature's entry component (`<FeatureName>.tsx`) is the one exception: it stays at the root of its feature folder.
+- **Move code into a shared folder only when a second feature needs it.** At that point, move it to `src/components/` or `src/hooks/`. Move a component's whole folder, not just its file.
 - **API calls go through hooks where possible.** Write request functions in `src/api/` and wrap them in hooks in `src/api/hooks/`. Components use those hooks, not `fetch` or the request functions directly. Use a plain function only where a hook can't work, such as outside React.
 - **Features don't import from other features.** Anything two features share goes in a shared folder.
 
@@ -42,6 +51,17 @@ Types and tests live next to the code that uses them, the same way components an
 - **`src/types/` holds only shared types** that two or more features use and that aren't API types. Keep it small: a type used by only one feature belongs in that feature.
 - **Work types out from code when possible** (`ReturnType`, `typeof`, or `z.infer` if a schema library is added) rather than writing the same type twice by hand.
 - **Tests sit beside the file they test** as `*.test.ts` or `*.test.tsx` (for example, `BookingForm.tsx` and `BookingForm.test.tsx`), so a deleted feature takes its tests with it.
+
+## Styling
+
+All styling uses **Tailwind CSS v4**, loaded through `@tailwindcss/vite` in `vite.config.ts`. There is no `tailwind.config.js`: the theme is set in CSS.
+
+- **Style with utility classes in `className`.** Don't add per-component `.css` files, CSS modules or inline `style` objects. Use inline `style` only for values computed at runtime, such as an animation delay that depends on an index.
+- **`src/index.css` is the only stylesheet.** It holds `@import 'tailwindcss'`, the `@theme` tokens, custom `@utility` classes and a small `@layer base`. Add new design tokens there, not as hard-coded values in components.
+- **Use the theme tokens:** colors `ink`, `surface`, `line`, `cream`, `muted`, `gold`, `gold-light`, `gold-dark`; fonts `font-display` (Playfair Display) and `font-sans` (Inter); animations `animate-wave-drift` and `animate-twinkle`; the `container-page` and `bg-gold-gradient` utilities; and the `--header-height` variable for the sticky header.
+- **Use arbitrary values (`text-[clamp(...)]`) only for one-offs.** If a value repeats, make it a theme token or an `@utility`.
+- **Reuse styled elements through components, not `@apply`.** For example, `src/components/button_link/ButtonLink.tsx` provides the shared button styles. Inside one file, a class string used several times can be a `const` near the top of the file.
+- **Keep the design mobile first:** write unprefixed classes for small screens and add `sm:`, `md:`, `lg:` for larger ones. Add `motion-reduce:` variants to animations.
 
 ## Commands
 
@@ -59,3 +79,4 @@ No test runner is configured. If tests are needed, add Vitest, since it fits the
 - **TypeScript 6** in bundler mode (`tsconfig.app.json`). `verbatimModuleSyntax` is on, so import types with `import type`. `erasableSyntaxOnly` is on, so don't use `enum`, `namespace` or constructor parameter properties. `noUnusedLocals` and `noUnusedParameters` will fail `npm run build`. Imports may include the `.tsx` extension (for example `import App from './App.tsx'`).
 - **ESLint** uses a flat config with `typescript-eslint` recommended, `react-hooks` and `react-refresh` (Vite preset). Component files should export only components, so HMR keeps working.
 - Static assets go in `public/` (served from the root URL) or `src/assets/` (imported in code). `src/assets/hero.png` is available for use.
+- **Brand logo:** the client's logo is gold on a black background. `src/assets/logo-emblem.png` is the circular poodle emblem, rendered by `src/components/logo/Logo.tsx`. `src/assets/logo-lockup.png` is the emblem with the "SHDS" monogram, used in the welcome section. `public/favicon.png` is the emblem at 64 px. Show them on dark surfaces with `mix-blend-lighten` so the black background disappears. Don't redraw the logo in SVG or CSS.
