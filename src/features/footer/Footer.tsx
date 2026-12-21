@@ -2,10 +2,10 @@ import Logo from '../../components/logo/Logo.tsx';
 import { BUSINESS, NAV_LINKS } from '../../utils/constants.ts';
 import SocialIcon from './components/social_icon/SocialIcon.tsx';
 
-const HEADING = 'mb-4 text-[0.8125rem] font-semibold tracking-[0.16em] text-gold uppercase';
-const LINK = 'transition-colors hover:text-gold-light';
+const HEADING = 'mb-4 text-[0.8125rem] font-semibold tracking-[0.16em] text-gold-deep uppercase';
+const LINK = 'transition-colors hover:text-gold-deep';
 const SOCIAL_LINK =
-  'grid size-10 place-items-center rounded-full border border-line text-gold transition-colors hover:border-gold hover:bg-gold/10';
+  'grid size-10 place-items-center rounded-full border border-line bg-surface text-gold-deep transition-colors hover:border-gold hover:bg-gold/10';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -16,7 +16,7 @@ export default function Footer() {
         <div>
           <div className="flex items-center gap-3">
             <Logo size={44} />
-            <span className="font-display text-[1.375rem] text-gold-light">{BUSINESS.shortName}</span>
+            <span className="font-display text-[1.375rem] text-ink">{BUSINESS.shortName}</span>
           </div>
           <p className="mt-4 max-w-88">{BUSINESS.description}</p>
           <ul className="mt-5 flex gap-3">
@@ -74,7 +74,7 @@ export default function Footer() {
             ))}
           </address>
           <a
-            className={`${LINK} mt-2.5 inline-block text-gold underline underline-offset-3`}
+            className={`${LINK} mt-2.5 inline-block text-gold-deep underline underline-offset-3`}
             href={BUSINESS.address.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -89,7 +89,7 @@ export default function Footer() {
             {BUSINESS.hours.map((entry) => (
               <div key={entry.days} className="flex max-w-72 justify-between gap-4">
                 <dt>{entry.days}</dt>
-                <dd className="text-cream">{entry.time}</dd>
+                <dd className="text-ink">{entry.time}</dd>
               </div>
             ))}
           </dl>

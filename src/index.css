@@ -1,40 +1,23 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink: #0c0c0e;
-  --color-surface: #16161a;
-  --color-line: #2b2b31;
-  --color-cream: #f3efe6;
-  --color-muted: #a8a397;
-  --color-gold: #d9b443;
-  --color-gold-light: #f4d987;
-  --color-gold-dark: #a37c25;
-  --color-danger: #f0907f;
+  /* Light, warm palette: cream page, white cards, dark warm text, gold accents. */
+  --color-cream: #faf6ee; /* page background */
+  --color-surface: #fffdf9; /* cards, inputs, menus */
+  --color-line: #ebe1cf; /* borders and dividers */
+  --color-ink: #2b2520; /* body text and headings */
+  --color-muted: #6f6658; /* secondary text */
+  --color-gold: #c49a4c; /* accents: rings, borders, highlights */
+  --color-gold-soft: #f5ecda; /* gold-tinted backgrounds */
+  --color-gold-deep: #8f6d2f; /* gold text on light, and filled controls with white text */
+  --color-danger: #b23a2a;
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --animate-wave-drift: wave-drift 14s ease-in-out infinite alternate;
-  --animate-twinkle: twinkle 4s ease-in-out infinite;
+  --shadow-card: 0 14px 34px -18px rgb(120 90 40 / 0.35);
+  --shadow-card-hover: 0 22px 44px -18px rgb(143 109 47 / 0.4);
 
-  @keyframes wave-drift {
-    from {
-      transform: translateY(-8px) scaleY(0.98);
-    }
-    to {
-      transform: translateY(8px) scaleY(1.02);
-    }
-  }
-
-  @keyframes twinkle {
-    0%,
-    100% {
-      opacity: 0.25;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
 }
 
 /* Page-width wrapper shared by every section. */
@@ -50,14 +33,14 @@
 }
 
 @utility bg-gold-gradient {
-  background-image: linear-gradient(135deg, #f4d987 0%, #d9b443 45%, #b8902e 100%);
+  background-image: linear-gradient(135deg, #b8913f 0%, #a17c34 50%, #8f6d2f 100%);
 }
 
 @layer base {
   :root {
     /* Height of the sticky header; sections use it for sizing and anchor offsets. */
     --header-height: 4rem;
-    color-scheme: dark;
+    color-scheme: light;
 
     @variant md {
       --header-height: 4.75rem;
@@ -73,7 +56,7 @@
   }
 
   body {
-    @apply bg-ink font-sans text-cream antialiased;
+    @apply bg-cream font-sans text-ink antialiased;
   }
 
   section[id] {
@@ -81,6 +64,6 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-3 outline-gold-light;
+    @apply outline-2 outline-offset-3 outline-gold-deep;
   }
 }

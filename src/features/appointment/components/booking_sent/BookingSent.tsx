@@ -25,7 +25,7 @@ export default function BookingSent({ booking, onReset }: Props) {
 
   return (
     <div className="rounded-2xl border border-gold/40 bg-surface p-6 sm:p-8">
-      <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gold-light focus:outline-none">
+      <h3 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-gold-deep focus:outline-none">
         ¡Ya casi, {booking.ownerName}!
       </h3>
       <p className="mt-3 leading-relaxed text-muted">
@@ -36,7 +36,7 @@ export default function BookingSent({ booking, onReset }: Props) {
         {details.map((detail) => (
           <div key={detail.term}>
             <dt className="text-sm text-muted">{detail.term}</dt>
-            <dd className="text-[1.0625rem] font-semibold text-cream">{detail.value}</dd>
+            <dd className="text-[1.0625rem] font-semibold text-ink">{detail.value}</dd>
           </div>
         ))}
       </dl>

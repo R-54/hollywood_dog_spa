@@ -11,14 +11,14 @@ export default function TextField({ label, error, className = '', ...props }: Pr
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="text-lg font-semibold text-cream">
+      <label htmlFor={id} className="text-lg font-semibold text-ink">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="mt-3 block min-h-13 w-full rounded-xl border border-line bg-surface px-4 text-[1.0625rem] text-cream transition-colors placeholder:text-muted/60 hover:border-gold/40 focus:border-gold aria-invalid:border-danger"
+        className="mt-3 block min-h-13 w-full rounded-xl border border-line bg-surface px-4 text-[1.0625rem] text-ink transition-colors placeholder:text-muted/60 hover:border-gold/40 focus:border-gold aria-invalid:border-danger"
         {...props}
       />
       {error && (

@@ -6,8 +6,8 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'border-transparent bg-gold-gradient text-[#17130a] shadow-[0_6px_24px_-8px_rgb(217_180_67/0.55)] hover:-translate-y-px hover:shadow-[0_10px_32px_-8px_rgb(217_180_67/0.7)]',
-  outline: 'border-gold bg-transparent text-gold-light hover:bg-gold/10',
+    'border-transparent bg-gold-gradient text-white shadow-[0_6px_24px_-8px_rgb(143_109_47/0.45)] hover:-translate-y-px hover:shadow-[0_10px_32px_-8px_rgb(143_109_47/0.55)]',
+  outline: 'border-gold bg-surface/60 text-gold-deep hover:bg-gold-soft',
 };
 
 const SIZES: Record<ButtonSize, string> = {

@@ -10,13 +10,13 @@ type Props = {
 export default function DayPicker({ days, value, onChange, error }: Props) {
   return (
     <fieldset aria-describedby={error ? 'appointment-day-error' : undefined}>
-      <legend className="text-lg font-semibold text-cream">1. Selecciona el día</legend>
+      <legend className="text-lg font-semibold text-ink">1. Selecciona el día</legend>
 
       <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-3">
         {days.map((day) => (
           <label
             key={day.value}
-            className="flex min-h-18 cursor-pointer flex-col items-center justify-center rounded-xl border border-line bg-surface text-cream transition-colors hover:border-gold/60 has-checked:border-gold has-checked:bg-gold has-checked:text-[#17130a] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-light"
+            className="flex min-h-18 cursor-pointer flex-col items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-gold/60 has-checked:border-gold-deep has-checked:bg-gold-deep has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-deep"
           >
             <input
               type="radio"

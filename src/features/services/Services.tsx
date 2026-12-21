@@ -7,11 +7,11 @@ export default function Services() {
     <section
       id={SECTION_IDS.services}
       aria-labelledby="services-title"
-      className="border-t border-line bg-ink py-14 md:py-20"
+      className="border-t border-line bg-cream py-14 md:py-20"
     >
       <div className="container-page">
         <header className="mb-8 md:mb-12">
-          <h2 id="services-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-bold text-gold">
+          <h2 id="services-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-semibold tracking-tight text-ink">
             Nuestros Servicios
           </h2>
           <p className="mt-2 text-[clamp(1rem,2.4vw,1.125rem)] text-muted">
@@ -19,9 +19,13 @@ export default function Services() {
           </p>
         </header>
 
-        <ul className="grid gap-5 lg:grid-cols-3">
+        {/* 1 column on phones, 2 on tablets (an odd last card is centered), 3 on desktop. */}
+        <ul className="mx-auto grid max-w-md gap-5 sm:max-w-none sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {SERVICES.map((service) => (
-            <li key={service.id} className="flex">
+            <li
+              key={service.id}
+              className="flex sm:max-lg:last:odd:col-span-2 sm:max-lg:last:odd:mx-auto sm:max-lg:last:odd:w-[calc(50%-0.625rem)]"
+            >
               <ServiceCard service={service} />
             </li>
           ))}

@@ -15,11 +15,11 @@ export default function Appointment() {
     <section
       id={SECTION_IDS.appointment}
       aria-labelledby="appointment-title"
-      className="border-t border-line bg-ink py-14 md:py-20"
+      className="border-t border-line bg-cream py-14 md:py-20"
     >
       <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <header>
-          <h2 id="appointment-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-bold text-gold">
+          <h2 id="appointment-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-semibold tracking-tight text-ink">
             Agendar Cita
           </h2>
           <p className="mt-2 max-w-md text-[clamp(1rem,2.4vw,1.125rem)] text-muted">
@@ -30,7 +30,7 @@ export default function Appointment() {
             {BUSINESS.hours.map((entry) => (
               <div key={entry.days} className="flex justify-between gap-4">
                 <dt>{entry.days}</dt>
-                <dd className="text-cream">{entry.time}</dd>
+                <dd className="text-ink">{entry.time}</dd>
               </div>
             ))}
           </dl>

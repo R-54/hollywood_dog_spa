@@ -7,7 +7,7 @@ type Props = {
 
 /**
  * The brand's circular poodle emblem. Decorative: pair it with visible brand text.
- * The image has a black background, so `mix-blend-lighten` blends it into any dark surface.
+ * Gold on a transparent background, so it sits on any light surface.
  */
 export default function Logo({ size = 40, className = '' }: Props) {
   return (
@@ -17,7 +17,7 @@ export default function Logo({ size = 40, className = '' }: Props) {
       width={size}
       height={size}
       decoding="async"
-      className={`rounded-full mix-blend-lighten ${className}`}
+      className={`rounded-full ${className}`}
     />
   );
 }
