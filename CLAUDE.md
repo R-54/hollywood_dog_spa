@@ -4,7 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`hollywood_dog_spa` is a React + TypeScript + Vite single-page website being built for a client. Write it as production code. It's at the starting point: `src/App.tsx` renders a placeholder, and none of the folders described under Architecture exist yet. Create them as code needs them. Styling uses Tailwind CSS (see Styling below). There is no router, state library, data-fetching library or test setup, so ask before adding one.
+`hollywood_dog_spa` is a React + TypeScript + Vite single-page website for a client, a dog grooming salon. Write it as production code. The site's text is in Spanish. Styling uses Tailwind CSS (see Styling below).
+
+The page is built and uses a light, warm theme. `App.tsx` renders `Header`, then three sections in `<main>`, then `Footer`:
+
+- **`welcome`**: the title, the call-to-action buttons and `DogCarousel`, a manual photo carousel of recently groomed dogs. Visitors change photos with the arrows, the dots, a swipe or the keyboard. It doesn't advance on its own. Its photos are listed in `recentDogs.ts`.
+- **`services`**: one `ServiceCard` per service in `services.ts`. Each card shows a photo, a description, and the service name in a gold pill. There are no prices.
+- **`appointment`**: the booking form (day, time, dog's name, owner's name, phone). There is no backend: a valid submission opens WhatsApp with the details for the customer to send.
+
+Business details (name, contact, address, hours, social links) live in `src/utils/constants.ts`. These, the appointment times in `schedule.ts` and the service descriptions are still placeholders, each marked with a `TODO`. Shared code is in `src/components/` and `src/utils/`. The other folders under Architecture (`api`, `hooks`, `stores`, `types`) are empty: create files there only when code needs them. There is no router, state library, data-fetching library or test setup, so ask before adding one.
 
 ## Architecture
 
@@ -78,6 +86,6 @@ No test runner is configured. If tests are needed, add Vitest, since it fits the
 - **Vite 8 (Rolldown)** with Vite devtools enabled only for `serve`.
 - **TypeScript 6** in bundler mode (`tsconfig.app.json`). `verbatimModuleSyntax` is on, so import types with `import type`. `erasableSyntaxOnly` is on, so don't use `enum`, `namespace` or constructor parameter properties. `noUnusedLocals` and `noUnusedParameters` will fail `npm run build`. Imports may include the `.tsx` extension (for example `import App from './App.tsx'`).
 - **ESLint** uses a flat config with `typescript-eslint` recommended, `react-hooks` and `react-refresh` (Vite preset). Component files should export only components, so HMR keeps working.
-- Static assets go in `public/` (served from the root URL) or `src/assets/` (imported in code). `src/assets/hero.png` is available for use.
-- **Brand logo:** `src/assets/logo-emblem.png` is the client's circular poodle emblem, in gold on a transparent background, rendered by `src/components/logo/Logo.tsx`. `public/favicon.png` is the same emblem at 64 px. The client's original files are gold on black. They were converted for the light theme: the black became transparent and the gold was deepened, with the shape left unchanged. `src/assets/logo-lockup.png` (the emblem with the "SHDS" monogram) is still the black-background original and isn't currently used. Don't redraw the logo in SVG or CSS.
+- Static assets go in `public/` (served from the root URL) or `src/assets/` (imported in code).
+- **Brand logo:** `src/assets/logo-emblem.png` is the client's circular poodle emblem, in gold on a transparent background, rendered by `src/components/logo/Logo.tsx`. `public/favicon.png` is the same emblem at 64 px. The client's original files are gold on black. They were converted for the light theme: the black became transparent and the gold was deepened, with the shape left unchanged. The black-background originals, including the emblem with the "SHDS" monogram (`logo-lockup.png`), are in the git history. Don't redraw the logo in SVG or CSS.
 - **Photos** are 4:5 portrait WebP files: `src/assets/services/` (960 × 1200, one per service in `features/services/services.ts`) and `src/assets/recent_dogs/` (800 × 1000, listed in `features/welcome/recentDogs.ts`, shown in the welcome carousel).
