@@ -1,7 +1,12 @@
 import "./App.css";
+import Welcome from "./features/welcome/Welcome";
 
 function App() {
-  return <div>App</div>;
+  return (
+    <div>
+      <Welcome />
+    </div>
+  );
 }
 
 export default App;
