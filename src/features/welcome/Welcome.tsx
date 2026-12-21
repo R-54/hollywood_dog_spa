@@ -1,7 +1,7 @@
 import logoLockup from '../../assets/logo-lockup.png';
 import ButtonLink from '../../components/button_link/ButtonLink.tsx';
 import { BUSINESS, SECTION_IDS } from '../../utils/constants.ts';
-import ArrowIcon from './components/arrow_icon/ArrowIcon.tsx';
+import ArrowIcon from '../../components/arrow_icon/ArrowIcon.tsx';
 import GoldWaves from './components/gold_waves/GoldWaves.tsx';
 
 export default function Welcome() {
