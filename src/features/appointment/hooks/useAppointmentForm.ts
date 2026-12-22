@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { buildBookingMessage, buildWhatsAppUrl, isValidPhone } from '../../../../shared/whatsapp.ts';
-import { getAvailableDays } from '../schedule.ts';
+import { buildBookingMessage, buildWhatsAppUrl, isValidPhone } from '@/domain/whatsapp.ts';
+import { getAvailableDays } from '@/domain/schedule.ts';
 
 type Field = 'day' | 'time' | 'dogName' | 'ownerName' | 'phone';
 type Errors = Partial<Record<Field, string>>;

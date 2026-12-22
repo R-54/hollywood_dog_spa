@@ -1,10 +1,8 @@
-import { CHAT_ENDPOINT, type ChatRequest, type ChatStreamEvent } from '../../shared/chatProtocol.ts';
+import { CHAT_ENDPOINT, type ChatRequest, type ChatStreamEvent } from './chatProtocol.ts';
 
-export type { ChatErrorCode, ChatStreamEvent, Handoff } from '../../shared/chatProtocol.ts';
+export type { ChatErrorCode, ChatStreamEvent, Handoff } from './chatProtocol.ts';
 
-const CHAT_URL = `${import.meta.env.VITE_CHAT_API_URL ?? ''}${CHAT_ENDPOINT}`;
-
-/** The chat server refused the request before streaming (validation, rate limit). */
+/** The chat route refused the request before streaming (validation, rate limit). */
 export class ChatRequestError extends Error {
   readonly status: number;
 
@@ -38,7 +36,7 @@ export async function streamChat(
   onEvent: (event: ChatStreamEvent) => void,
   signal: AbortSignal,
 ) {
-  const response = await fetch(CHAT_URL, {
+  const response = await fetch(CHAT_ENDPOINT, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
     body: JSON.stringify(request),

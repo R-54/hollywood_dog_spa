@@ -1,6 +1,6 @@
 # Salón Hollywood Dog Spa
 
-Single-page website for **Salón Hollywood Dog Spa**, a dog grooming salon, with a Node server for its AI chat assistant. The site is in Spanish and has three sections:
+Single-page website for **Salón Hollywood Dog Spa**, a dog grooming salon, with an AI chat assistant. The site is in Spanish and has three sections:
 
 - **Inicio**: the welcome section, with a photo carousel of recently groomed dogs.
 - **Servicios**: one card per service (grooming, baths, haircuts).
@@ -10,67 +10,42 @@ A floating **chat** button opens an assistant powered by Claude. It answers ques
 
 ## Tech stack
 
-- [React 19](https://react.dev) with the [React Compiler](https://react.dev/learn/react-compiler) and TypeScript
-- [Vite 8](https://vite.dev)
+- [Next.js 16](https://nextjs.org) (App Router) with [React 19](https://react.dev), the [React Compiler](https://react.dev/learn/react-compiler) and TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com), with the theme defined in `src/index.css`
 - ESLint and [Vitest](https://vitest.dev)
-- Chat server (`server/`): Node with [Fastify](https://fastify.dev), the [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) and [Zod](https://zod.dev)
+- Chat API (`src/app/api/chat/` and `src/server/`): a Next.js route handler with the [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) and [Zod](https://zod.dev)
 
-There is no router or state library.
+There is no state or data-fetching library.
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 24 or later. The chat server runs TypeScript directly, which needs Node 24; the website alone also builds on Node 20.19+ or 22.12+.
-
-### Website
+You need [Node.js](https://nodejs.org) 20.9 or later.
 
 ```bash
 npm install
+ant auth login   # or put ANTHROPIC_API_KEY in .env.local (see .env.example)
 npm run dev
 ```
 
-Then open the URL Vite prints (usually http://localhost:5173). The site works without the chat server, but the chat then shows a connection error.
+Then open http://localhost:3000. The page and the chat API run in the same server, so there's nothing else to start. Without Claude credentials the site works, but the chat answers with an error message.
 
-| Command           | What it does                                          |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | Start the dev server with hot reload                  |
-| `npm run build`   | Type-check, then build the production site to `dist/` |
-| `npm run preview` | Serve the production build locally                    |
-| `npm run lint`    | Run ESLint (website, server and `shared/`)            |
-| `npm test`        | Run the website's and `shared/`'s tests               |
+For Claude credentials, either sign in with the Anthropic CLI (`ant auth login`, no key to copy), or create an API key in the [Claude Console](https://platform.claude.com) and put it in `.env.local` as `ANTHROPIC_API_KEY`. Production needs an API key.
 
-### Chat server
+| Command         | What it does                                                    |
+| --------------- | --------------------------------------------------------------- |
+| `npm run dev`   | Start the dev server with hot reload                            |
+| `npm run build` | Type-check and build for production (into `.next/`)             |
+| `npm start`     | Serve the production build locally                              |
+| `npm run lint`  | Run ESLint                                                      |
+| `npm test`      | Run the tests (Claude is mocked: no API calls, no cost)         |
 
-The chat needs the server running alongside the website. In a second terminal:
-
-```bash
-cd server
-npm install
-cp .env.example .env   # optional: every setting has a default
-ant auth login         # or set ANTHROPIC_API_KEY in server/.env
-npm run dev
-```
-
-The server listens on http://localhost:8787 and restarts when you change its code. Vite forwards the site's `/api` requests to it, so open the website as usual and use the chat.
-
-For Claude credentials, either sign in with the Anthropic CLI (`ant auth login`, no key to copy), or create an API key in the [Claude Console](https://platform.claude.com) and put it in `server/.env` as `ANTHROPIC_API_KEY`. Production needs an API key.
-
-Run these from `server/`:
-
-| Command             | What it does                                                     |
-| ------------------- | ---------------------------------------------------------------- |
-| `npm run dev`       | Start the server with file watching, reading `.env` if present   |
-| `npm run build`     | Bundle the server into `dist/index.mjs` for production           |
-| `npm start`         | Start the bundled server (after `npm run build`)                 |
-| `npm test`          | Run the server's tests (Claude is mocked: no API calls, no cost) |
-| `npm run typecheck` | Type-check the server and `shared/`                              |
-
-To check it's up: `curl http://localhost:8787/api/health` answers `{"status":"ok"}`. See [server/README.md](server/README.md) for the settings, how the server is organized and how to add tools to the assistant.
+To check the server is up: `curl http://localhost:3000/api/health` answers `{"status":"ok"}`.
 
 ## Project structure
 
 ```
-src/                 # the website
+src/
+├── app/             # routing only: layout.tsx, page.tsx, and api/ (chat/, health/) route handlers
 ├── features/        # one folder per page section (plus header, footer and chat)
 │   ├── welcome/     # title, buttons and the dog carousel
 │   ├── services/    # service cards
@@ -78,32 +53,47 @@ src/                 # the website
 │   ├── chat/        # chat button and window
 │   ├── header/
 │   └── footer/
-├── api/             # requests to the chat server
 ├── components/      # components shared by several sections (buttons, logo, icons)
-├── assets/          # logo and photos
-├── utils/           # constants
-├── App.tsx          # puts the sections together
+├── stores/          # the light/dark theme
+├── utils/           # UI constants
+├── api/             # the browser–server chat contract and the browser's client for it
+├── server/          # server-only code: the chat assistant, HTTP helpers, settings, logging
+├── domain/          # the salon's business rules, used by the page and the server
+├── assets/          # logo, photos and fonts
 └── index.css        # Tailwind import, theme colors, fonts and shared utilities
-shared/              # used by both the website and the server: business details, schedule, holidays
-server/              # the chat server (see server/README.md)
 ```
 
-Code belongs to the section that uses it and moves to a shared folder only when a second section needs it. See [CLAUDE.md](CLAUDE.md) for the full conventions: folder and file naming, where types and tests go, and the styling rules.
+The code is layered: `app/` puts things together; UI code (`features/` and the shared UI folders) and `server/` never import each other; both build on `api/` (the contract) and `domain/` (plain business rules with no framework code). Code belongs to the section that uses it and moves to a shared folder only when a second section needs it. Imports use the `@/` alias for `src/`. ESLint enforces the layer rules. See [CLAUDE.md](CLAUDE.md) for the full conventions.
+
+## How the chat works
+
+`POST /api/chat` takes `{ history?, message }` and streams the reply as server-sent events (`delta`, `handoff`, `done`, `error`); the contract is `src/api/chatProtocol.ts`.
+
+- `src/app/api/chat/route.ts` handles HTTP: the rate limit (20 messages a minute per visitor, per server instance), request validation, and the event stream.
+- `src/server/chat/chatTurn.ts` answers one message. It gives each reply 25 seconds, under the hosting's 60-second limit; after that the visitor gets a "please ask again" message. It also turns refusals and failures into friendly messages.
+- `src/server/chat/assistant.ts` sends the chat to Claude (`claude-haiku-5-5` at low effort by default) with the SDK's tool runner, which runs the tools Claude asks for and loops until it answers (at most 6 requests).
+- `src/server/chat/tools.ts` has the two tools: `get_availability` (today's date at the salon, open days and times, holidays) and `prepare_appointment` (re-checks the slot and the phone, then builds the WhatsApp link). Every booking is checked on the server, and the link is built by the server, never written by the model.
+- `src/server/chat/systemPrompt.ts` holds the assistant's instructions, built from `src/domain/business.ts`. They keep it to the salon's topics.
+- **The server stores no conversations.** The browser sends the last 20 messages as plain text with each new one, and the server checks them. Any server instance can then answer any message, which on-demand hosting needs. Logs record token usage per reply, never what visitors write.
+
+**Adding a tool:** define it with `betaZodTool` in `src/server/chat/tools.ts` and return it from `createTools`. The Zod schema is both what Claude sees and the validation before `run`. Throw an `Error` for anything the model can fix (a closed day, a bad phone): the message goes back to the model. Then say when to use it in `systemPrompt.ts` and add tests to `tools.test.ts`.
+
+Settings (all optional, in `.env.local` locally), validated in `src/server/env.ts`: `CLAUDE_MODEL`, `CLAUDE_EFFORT` and `TRUST_PROXY_HOPS`. See `.env.example`.
 
 ## Editing the content
 
 | To change                                                                       | Edit                                   |
 | ------------------------------------------------------------------------------- | -------------------------------------- |
-| Business name, phone, WhatsApp, email, address, opening hours and social links  | `shared/business.ts`                   |
-| Service names and descriptions                                                  | `shared/business.ts`                   |
+| Business name, phone, WhatsApp, email, address, opening hours and social links  | `src/domain/business.ts`               |
+| Service names and descriptions                                                  | `src/domain/business.ts`               |
 | Service photos                                                                  | `src/features/services/services.ts`    |
 | Carousel photos and their descriptions                                          | `src/features/welcome/recentDogs.ts`   |
-| Appointment times                                                               | `shared/schedule.ts`                   |
-| Holidays and other closed days                                                  | `shared/holidays.ts`                   |
-| What the chat assistant says and how                                            | `server/src/assistant/systemPrompt.ts` |
+| Appointment times                                                               | `src/domain/schedule.ts`               |
+| Holidays and other closed days                                                  | `src/domain/holidays.ts`               |
+| What the chat assistant says and how                                            | `src/server/chat/systemPrompt.ts`      |
 | Colors and fonts                                                                | `src/index.css` (the `@theme` block)   |
 
-The website and the chat assistant read the same files in `shared/`, so they always agree. After a change, rebuild the site and restart the server.
+The page and the chat assistant read the same files in `src/domain/`, so they always agree. Changes show up on the next build and deploy.
 
 ### Photos
 
@@ -118,20 +108,22 @@ Aim for about 100–130 KB per photo. Most image editors and tools such as [Squo
 
 These are still placeholders (each is marked with a `TODO` in the code):
 
-- Contact details, address, opening hours and social links in `shared/business.ts`
-- Service descriptions in `shared/business.ts`
-- Appointment times in `shared/schedule.ts` (keep them in step with the opening hours)
+- Contact details, address, opening hours and social links in `src/domain/business.ts`
+- Service descriptions in `src/domain/business.ts`
+- Appointment times in `src/domain/schedule.ts` (keep them in step with the opening hours)
 
 ## Deployment
 
-The site and the chat server deploy together to [AWS Amplify Gen 3](https://aws.amazon.com/amplify/), as configured in `amplify.jsonc`: requests under `/api` go to the server and everything else is the static site, on one domain. You need the AWS CLI v2 (it includes `aws amplifygen3`) and AWS credentials (`aws login`).
+The app deploys to [AWS Amplify Gen 3](https://aws.amazon.com/amplify/), as configured in `amplify.jsonc`: the Next.js adapter builds it, the page is served from the CDN and the chat API runs as on-demand functions, on one domain. You need the AWS CLI v2 (it includes `aws amplifygen3`) and AWS credentials (`aws login`).
 
 ```bash
 aws amplifygen3 create --name hollywood-dog-spa   # once: creates the app (the name is in its URL)
 printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e preview -e production
-aws amplifygen3 var set TRUST_PROXY 4 -e preview -e production
+aws amplifygen3 var set TRUST_PROXY_HOPS 4 -e preview -e production
 aws amplifygen3 deploy                            # to the preview environment; prints its URL
 aws amplifygen3 deploy -e production              # once preview works
 ```
 
-To deploy on every push instead, connect the GitHub repository: `aws amplifygen3 app edit --git . --git-branch main`. More in [server/README.md](server/README.md#deploying), including hosting the server elsewhere.
+Settings take effect on the next deploy. Logs: `aws amplifygen3 logs -e <env>`. To deploy on every push instead, connect the GitHub repository: `aws amplifygen3 app edit --git . --git-branch main`.
+
+To package locally the way Amplify does, run `npx @aws-amplifygen3/adapter-nextjs` and look in `.amplify/`. On Windows, run it outside a OneDrive-synced folder, since OneDrive can block the adapter's final rename.

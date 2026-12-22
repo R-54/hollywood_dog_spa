@@ -1,6 +1,3 @@
-/** Business details (name, contact, address, hours, social links), shared with the chat server. */
-export { BUSINESS } from '../../shared/business.ts';
-
 /** DOM ids of the page sections, used as anchor targets by the navigation. */
 export const SECTION_IDS = {
   welcome: "inicio",

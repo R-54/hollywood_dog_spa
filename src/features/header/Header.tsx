@@ -1,7 +1,10 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import ButtonLink from '../../components/button_link/ButtonLink.tsx';
-import Logo from '../../components/logo/Logo.tsx';
-import { BUSINESS, NAV_LINKS, SECTION_IDS } from '../../utils/constants.ts';
+import ButtonLink from '@/components/button_link/ButtonLink.tsx';
+import Logo from '@/components/logo/Logo.tsx';
+import { BUSINESS } from '@/domain/business.ts';
+import { NAV_LINKS, SECTION_IDS } from '@/utils/constants.ts';
 import ThemeToggle from './components/theme_toggle/ThemeToggle.tsx';
 
 export default function Header() {

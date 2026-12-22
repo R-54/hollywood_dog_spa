@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { POODLE_ANIMATIONS, type PoodleAnimation } from '../poodleAnimations.ts';
+import { POODLE_ANIMATIONS, type PoodleAnimation } from '@/features/chat/poodleAnimations.ts';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion.ts';
 
 type State = {

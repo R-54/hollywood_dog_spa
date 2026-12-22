@@ -1,5 +1,5 @@
-import sprite from '../../../../assets/chat/poodle-sprite.webp';
-import { FRAME_COUNT } from '../../poodleAnimations.ts';
+import sprite from '@/assets/chat/poodle-sprite.webp';
+import { FRAME_COUNT } from '@/features/chat/poodleAnimations.ts';
 
 type Props = {
   /** Index of the frame to show, from `POSE`. */
@@ -16,7 +16,7 @@ export default function PoodleSprite({ frame, className = '' }: Props) {
   return (
     <div className={`aspect-[250/240] overflow-hidden ${className}`} aria-hidden="true">
       <img
-        src={sprite}
+        src={sprite.src}
         alt=""
         draggable={false}
         decoding="async"

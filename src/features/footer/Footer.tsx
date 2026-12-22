@@ -1,5 +1,6 @@
-import Logo from '../../components/logo/Logo.tsx';
-import { BUSINESS, NAV_LINKS } from '../../utils/constants.ts';
+import Logo from '@/components/logo/Logo.tsx';
+import { BUSINESS } from '@/domain/business.ts';
+import { NAV_LINKS } from '@/utils/constants.ts';
 import SocialIcon from './components/social_icon/SocialIcon.tsx';
 
 const HEADING = 'mb-4 text-[0.8125rem] font-semibold tracking-[0.16em] text-gold-deep uppercase';

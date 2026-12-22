@@ -1,14 +1,12 @@
-import { createContext } from 'react';
+'use client';
 
-export type Theme = 'light' | 'dark';
+import { createContext } from 'react';
+import type { Theme } from './theme.ts';
 
 export type ThemeContextValue = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
 };
-
-/** localStorage key for the visitor's choice. The inline script in index.html reads it too. */
-export const THEME_STORAGE_KEY = 'theme';
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

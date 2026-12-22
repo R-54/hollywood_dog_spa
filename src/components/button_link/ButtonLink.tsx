@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { buttonClasses, type ButtonSize, type ButtonVariant } from '../button/buttonClasses.ts';
+import { buttonClasses, type ButtonSize, type ButtonVariant } from '@/components/button/buttonClasses.ts';
 
 type Props = ComponentProps<'a'> & {
   variant?: ButtonVariant;

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import Button from '../../../../components/button/Button.tsx';
-import ButtonLink from '../../../../components/button_link/ButtonLink.tsx';
-import type { Booking } from '../../hooks/useAppointmentForm.ts';
+import Button from '@/components/button/Button.tsx';
+import ButtonLink from '@/components/button_link/ButtonLink.tsx';
+import type { Booking } from '@/features/appointment/hooks/useAppointmentForm.ts';
 
 type Props = {
   booking: Booking;

@@ -1,6 +1,9 @@
-import ArrowIcon from '../../components/arrow_icon/ArrowIcon.tsx';
-import Button from '../../components/button/Button.tsx';
-import { BUSINESS, SECTION_IDS } from '../../utils/constants.ts';
+'use client';
+
+import ArrowIcon from '@/components/arrow_icon/ArrowIcon.tsx';
+import Button from '@/components/button/Button.tsx';
+import { BUSINESS } from '@/domain/business.ts';
+import { SECTION_IDS } from '@/utils/constants.ts';
 import BookingSent from './components/booking_sent/BookingSent.tsx';
 import DayPicker from './components/day_picker/DayPicker.tsx';
 import TextField from './components/text_field/TextField.tsx';

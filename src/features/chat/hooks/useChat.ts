@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { MAX_MESSAGE_LENGTH } from '../../../../shared/chatProtocol.ts';
-import { isAbortError, useChatStream } from '../../../api/hooks/useChatStream.ts';
-import { BUSINESS } from '../../../utils/constants.ts';
+import { MAX_MESSAGE_LENGTH } from '@/api/chatProtocol.ts';
+import { isAbortError, useChatStream } from '@/api/hooks/useChatStream.ts';
+import { BUSINESS } from '@/domain/business.ts';
 
 export { MAX_MESSAGE_LENGTH };
 

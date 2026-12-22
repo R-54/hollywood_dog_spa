@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import ArrowIcon from '../../../../components/arrow_icon/ArrowIcon.tsx';
-import { capitalize, LOCALE, toDateValue, type AvailableDay } from '../../schedule.ts';
+import ArrowIcon from '@/components/arrow_icon/ArrowIcon.tsx';
+import { toDateValue } from '@/domain/calendar.ts';
+import { capitalize, LOCALE, type AvailableDay } from '@/domain/schedule.ts';
 
 type Props = {
   /** Every day in the booking window, in order. Days without slots are shown but can't be chosen; holidays are listed under the calendar. */

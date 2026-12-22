@@ -1,6 +1,7 @@
-import ArrowIcon from "../../components/arrow_icon/ArrowIcon.tsx";
-import ButtonLink from "../../components/button_link/ButtonLink.tsx";
-import { BUSINESS, SECTION_IDS } from "../../utils/constants.ts";
+import ArrowIcon from "@/components/arrow_icon/ArrowIcon.tsx";
+import ButtonLink from "@/components/button_link/ButtonLink.tsx";
+import { BUSINESS } from "@/domain/business.ts";
+import { SECTION_IDS } from "@/utils/constants.ts";
 import BrandLockup from "./components/brand_lockup/BrandLockup.tsx";
 import DogCarousel from "./components/dog_carousel/DogCarousel.tsx";
 import { RECENT_DOGS } from "./recentDogs.ts";
