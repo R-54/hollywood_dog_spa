@@ -107,6 +107,8 @@
   :root {
     /* Height of the sticky header; sections use it for sizing and anchor offsets. */
     --header-height: 4rem;
+    /* Width of the welcome photo on phones (the brand lockup is 1.5×); it follows the screen height so the buttons below stay in view. */
+    --welcome-media-w: min(64vw, 20rem, 22svh);
     color-scheme: light;
 
     @variant md {

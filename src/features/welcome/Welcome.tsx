@@ -15,7 +15,7 @@ export default function Welcome() {
       <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-x-12 lg:gap-y-10">
         <header className="text-center lg:self-end lg:text-left">
           {/* The lockup is the page title: its alt text is the h1's text for screen readers and search engines. */}
-          <h1 id="welcome-title" className="mx-auto max-w-140 lg:mx-0">
+          <h1 id="welcome-title" className="mx-auto max-w-[calc(var(--welcome-media-w)*1.5)] sm:max-w-140 lg:mx-0">
             <BrandLockup
               alt={BUSINESS.name}
               className="animate-fade-in-up motion-reduce:animate-none"

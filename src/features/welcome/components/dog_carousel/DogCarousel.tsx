@@ -50,8 +50,8 @@ export default function DogCarousel({ dogs }: Props) {
     <section
       aria-roledescription="carrusel"
       aria-label="Perritos consentidos recientemente"
-      // On phones the slide width also follows the screen height, so the buttons under the carousel stay in view.
-      className="w-full [--slide-w:min(64vw,20rem,22svh)] sm:[--slide-w:20rem] lg:[--slide-w:21rem]"
+      // On phones the slide width follows the screen height, and the brand lockup scales with it (see --welcome-media-w in index.css).
+      className="w-full [--slide-w:var(--welcome-media-w)] sm:[--slide-w:20rem] lg:[--slide-w:21rem]"
       onKeyDown={handleKeyDown}
     >
       <div className="relative">
@@ -99,8 +99,8 @@ export default function DogCarousel({ dogs }: Props) {
           })}
         </div>
 
-        {/* Arrows sit on the edges of the active photo. */}
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 flex w-[calc(var(--slide-w)+2.75rem)] -translate-x-1/2 items-center justify-between">
+        {/* Arrows sit on the left and right edges of the carousel. */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-between">
           <button type="button" className={ARROW_BUTTON} onClick={prev} aria-label="Foto anterior">
             <Chevron direction="left" />
           </button>
