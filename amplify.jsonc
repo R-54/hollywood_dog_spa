@@ -7,8 +7,9 @@
     "install": "npm ci && npm ci --prefix server",
     // Bundles the server to server/dist/index.mjs, then the adapter runs the root `build` script
     // (the website, into dist/) and packages both: requests under /api go to the server, the rest
-    // are served from dist/.
-    "build": "npm run build --prefix server && adapter-nodejs build --entrypoint server/dist/index.mjs --route /api --static-dir dist",
+    // are served from dist/. The adapter is a dev dependency: `npx --no` runs that pinned copy (a
+    // plain shell has no node_modules/.bin on its PATH) and fails rather than download another.
+    "build": "npm run build --prefix server && npx --no adapter-nodejs build --entrypoint server/dist/index.mjs --route /api --static-dir dist",
     "output_directory": ".amplify"
   }
 }
