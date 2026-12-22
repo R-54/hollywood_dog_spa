@@ -6,7 +6,7 @@ type Props = {
 
 /**
  * A tall photo card. Its description sits over the photo's faded lower edge, with the
- * service name in a gold pill at the bottom.
+ * service name in a gold band across the bottom.
  */
 export default function ServiceCard({ service }: Props) {
   return (
@@ -25,13 +25,16 @@ export default function ServiceCard({ service }: Props) {
         <div className="absolute inset-0 bg-linear-to-t from-surface via-surface/50 via-25% to-transparent to-55%" />
       </div>
 
-      <div className="relative -mt-14 flex flex-1 flex-col items-start px-6 pb-6 lg:px-7 lg:pb-7">
-        {/* First in the markup so it heads the card for screen readers; shown last. */}
-        <h3 className="order-last mt-auto rounded-full bg-gold-deep px-4 py-1.5 text-base font-semibold text-on-gold">
-          {service.title}
-        </h3>
-        <p className="mb-5 text-[0.9375rem] leading-relaxed text-muted">{service.description}</p>
-      </div>
+      {/* First in the markup so it heads the card for screen readers; shown last, as a
+          full-width gold band along the card's bottom edge. */}
+      <h3 className="order-last bg-gold-deep px-6 py-4 text-center font-display text-xl font-bold tracking-tight text-on-gold lg:px-7">
+        {service.title}
+      </h3>
+
+      {/* flex-1 pushes the band to the bottom when a grid row stretches the card. */}
+      <p className="relative -mt-16 flex-1 px-6 pb-6 text-[0.9375rem] leading-relaxed text-muted lg:px-7 lg:pb-7">
+        {service.description}
+      </p>
     </article>
   );
 }
