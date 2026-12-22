@@ -50,7 +50,8 @@ export default function DogCarousel({ dogs }: Props) {
     <section
       aria-roledescription="carrusel"
       aria-label="Perritos consentidos recientemente"
-      className="w-full [--slide-w:min(64vw,20rem)] sm:[--slide-w:20rem] lg:[--slide-w:21rem]"
+      // On phones the slide width also follows the screen height, so the buttons under the carousel stay in view.
+      className="w-full [--slide-w:min(64vw,20rem,22svh)] sm:[--slide-w:20rem] lg:[--slide-w:21rem]"
       onKeyDown={handleKeyDown}
     >
       <div className="relative">
