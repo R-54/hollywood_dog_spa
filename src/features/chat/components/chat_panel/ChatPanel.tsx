@@ -35,6 +35,8 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
 
   // React when a reply arrives. The greeting is already on screen when the window opens.
   const lastMessage = messages[messages.length - 1];
+  // The typing dots show until the reply's first words arrive, then the reply streams in its place.
+  const isWaiting = isReplying && (lastMessage.role !== 'assistant' || !lastMessage.text);
   const [seenMessageId, setSeenMessageId] = useState(lastMessage.id);
   if (lastMessage.id !== seenMessageId) {
     setSeenMessageId(lastMessage.id);
@@ -108,10 +110,10 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         <ol className="flex flex-col gap-3" aria-live="polite" aria-label="Conversación">
           {messages.map((message) => (
-            <ChatMessage key={message.id} role={message.role} text={message.text} />
+            <ChatMessage key={message.id} role={message.role} text={message.text} action={message.action} />
           ))}
         </ol>
-        {isReplying && (
+        {isWaiting && (
           <div className="mt-3 flex w-fit gap-1 rounded-2xl rounded-bl-md bg-gold-soft px-4 py-3.5">
             <span className="sr-only">El asistente está escribiendo…</span>
             {[0, 1, 2].map((dot) => (

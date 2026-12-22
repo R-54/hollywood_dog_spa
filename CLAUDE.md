@@ -4,17 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-`hollywood_dog_spa` is a React + TypeScript + Vite single-page website for a client, a dog grooming salon. Write it as production code. The site's text is in Spanish. Styling uses Tailwind CSS (see Styling below).
+`hollywood_dog_spa` is a React + TypeScript + Vite single-page website for a client, a dog grooming salon, with a Node backend in `server/` for its AI chat assistant. Write it as production code. The site's text is in Spanish. Styling uses Tailwind CSS (see Styling below).
 
 The page is built and uses a light, warm theme. `App.tsx` renders `Header`, then three sections in `<main>`, then `Footer`:
 
 - **`welcome`**: the brand lockup image as the title (`BrandLockup`), a short tagline, the call-to-action buttons and `DogCarousel`, a manual photo carousel of recently groomed dogs. Visitors change photos with the arrows, the dots, a swipe or the keyboard. It doesn't advance on its own. Its photos are listed in `recentDogs.ts`.
 - **`services`**: one `ServiceCard` per service in `services.ts`. Each card shows a photo, a description, and the service name in a gold band across the bottom. There are no prices.
-- **`appointment`**: the booking form (day, time, dog's name, owner's name, phone). There is no backend: a valid submission opens WhatsApp with the details for the customer to send.
+- **`appointment`**: the booking form (day, time, dog's name, owner's name, phone). There is no booking backend: a valid submission opens WhatsApp with the details for the customer to send. Holidays show as closed days, named under the calendar.
 
-After `Footer`, `App.tsx` renders **`chat`**: a floating button (bottom right), the dog's head, that opens a chat window for an AI assistant. It's UI only for now: `useChat.ts` answers every message with a placeholder reply (marked `TODO`) until a backend connects it to Claude. Its avatar is a poodle sprite, `src/assets/chat/poodle-sprite.webp`: one strip of 12 transparent 250 × 240 frames, all drawn peeking over the same ledge (87.9% down the frame), so in the window the dog sits on the top border with its paws over the edge. `useLauncherNudge` shows the launcher's speech bubble once, 8 s after the page loads, for 8 s, unless the chat was already opened. `poodleAnimations.ts` names the frames and defines the animations, and `usePoodleAnimation` plays them: a base animation loops, and `play()` plays another once over it. With reduced motion, each animation shows a single still frame.
+After `Footer`, `App.tsx` renders **`chat`**: a floating button (bottom right), the dog's head, that opens a chat window for an AI assistant backed by Claude through `server/` (see Chat server below). `useChat.ts` streams each reply through `src/api/hooks/useChatStream.ts`. When the assistant prepares a booking, its message carries an "Enviar por WhatsApp" button with the prefilled link; errors show a message with a WhatsApp button. Its avatar is a poodle sprite, `src/assets/chat/poodle-sprite.webp`: one strip of 12 transparent 250 × 240 frames, all drawn peeking over the same ledge (87.9% down the frame), so in the window the dog sits on the top border with its paws over the edge. `useLauncherNudge` shows the launcher's speech bubble once, 8 s after the page loads, for 8 s, unless the chat was already opened. `poodleAnimations.ts` names the frames and defines the animations, and `usePoodleAnimation` plays them: a base animation loops, and `play()` plays another once over it. With reduced motion, each animation shows a single still frame.
 
-Business details (name, contact, address, hours, social links) live in `src/utils/constants.ts`. These and the service descriptions are still placeholders, each marked with a `TODO`. The appointment times are in `schedule.ts`: hourly start times every day, kept in step with `BUSINESS.hours`. Shared code is in `src/components/` and `src/utils/`, and the theme context (light/dark) is in `src/stores/theme/`. The other folders under Architecture (`api`, `hooks`, `types`) are empty: create files there only when code needs them. There is no router, state library, data-fetching library or test setup, so ask before adding one.
+Business details (name, contact, address, hours, social links) and the service names and descriptions live in `shared/business.ts` (`src/utils/constants.ts` re-exports `BUSINESS`). They are still placeholders, each marked with a `TODO`. The appointment times are in `shared/schedule.ts`: hourly start times every day, kept in step with `BUSINESS.hours`, worked out in the salon's time zone (`America/Mexico_City`). The days the salon closes are in `shared/holidays.ts`, the file the owner edits: yearly rules (official days off plus Holy Thursday, Good Friday, 2 Nov and 12 Dec), plus single closed or open dates. Shared code is in `src/components/` and `src/utils/`, the chat API client in `src/api/`, and the theme context (light/dark) in `src/stores/theme/`. The other folders under Architecture (`hooks`, `types`) are empty: create files there only when code needs them. There is no router, state library or data-fetching library, so ask before adding one.
+
+### Chat server
+
+`server/` is a Fastify app with its own `package.json`, run by Node directly from TypeScript (no build step). `POST /api/chat` takes `{ sessionId?, message }` and streams server-sent events (`session`, `delta`, `handoff`, `done`, `error`); the contract is `shared/chatProtocol.ts`. The server keeps each conversation in a `SessionStore` (in memory for now), runs a streaming tool-use loop with Claude (`server/src/assistant/claudeAssistant.ts`, behind the `Assistant` interface in `assistant.ts`; model `claude-opus-5-5` at low effort by default) and gives it the tools in `server/src/assistant/tools/`, one folder per tool, registered in `toolset.ts`: `get_availability` (today's date at the salon, open days and times, holidays) and `prepare_appointment` (re-checks the slot and phone, then builds the WhatsApp link with `shared/whatsapp.ts`). The system prompt (`server/src/assistant/systemPrompt.ts`) is built from `shared/business.ts` and keeps the assistant to the spa's topics. See `server/README.md` for setup, configuration and deployment.
+
+### `shared/`
+
+Plain TypeScript with no dependencies and no browser- or Node-only APIs, imported by both the website and `server/`: business data, calendar helpers, holidays, the schedule, the WhatsApp message and the chat protocol. Put code here only when both sides need it. In development Vite proxies `/api` to the server on port 8787; in production `VITE_CHAT_API_URL` points the site at it.
 
 ## Architecture
 
@@ -38,6 +46,8 @@ src/
 ├── stores/               # state stores, only when shared state is actually needed
 ├── types/                # types shared by two or more features that aren't API types
 └── utils/                # constants and utility functions
+shared/                   # code used by both the website and server/ (see Project state)
+server/src/               # the chat server: http/, chat/, assistant/ (with tools/), sessions/, lib/ (see server/README.md)
 ```
 
 ### Where code goes
@@ -76,12 +86,25 @@ All styling uses **Tailwind CSS v4**, loaded through `@tailwindcss/vite` in `vit
 
 ## Commands
 
+Website (repo root):
+
 - `npm run dev`: start the Vite dev server with HMR
 - `npm run build`: type-check (`tsc -b`) then build for production into `dist/`
-- `npm run lint`: run ESLint over the repo
+- `npm run lint`: run ESLint over the repo, `server/` and `shared/` included
 - `npm run preview`: serve the production build locally
+- `npm test`: run the Vitest tests in `src/` and `shared/`
 
-No test runner is configured. If tests are needed, add Vitest, since it fits the existing Vite setup.
+Chat server (run in `server/`, or from the root with `npm --prefix server <command>`):
+
+- `npm install`: install the server's own dependencies (separate from the root's)
+- `npm run dev`: start on http://localhost:8787 with file watching, reading `server/.env` if present (copy it from `.env.example`)
+- `npm start`: start for production
+- `npm test`: run the server's tests
+- `npm run typecheck`: type-check the server and `shared/`
+
+To use the chat locally, run the server and `npm run dev` at the root in two terminals; Vite proxies `/api` to port 8787. `GET /api/health` answers `{"status":"ok"}`. The server needs Claude credentials: `ant auth login` or `ANTHROPIC_API_KEY` in `server/.env` (never commit `.env`). Don't call the real API from tests or checks unless the user asks: it costs money.
+
+Tests use Vitest and sit beside the file they test. Server tests mock Claude, so they make no API calls. After a change, run the checks for each side it touches: `npm run lint`, `npm run build` and `npm test` at the root, and `npm test` and `npm run typecheck` in `server/` for changes to `server/` or `shared/`.
 
 ## Toolchain notes
 
@@ -89,6 +112,7 @@ No test runner is configured. If tests are needed, add Vitest, since it fits the
 - **Vite 8 (Rolldown)** with Vite devtools enabled only for `serve`.
 - **TypeScript 6** in bundler mode (`tsconfig.app.json`). `verbatimModuleSyntax` is on, so import types with `import type`. `erasableSyntaxOnly` is on, so don't use `enum`, `namespace` or constructor parameter properties. `noUnusedLocals` and `noUnusedParameters` will fail `npm run build`. Imports may include the `.tsx` extension (for example `import App from './App.tsx'`).
 - **ESLint** uses a flat config with `typescript-eslint` recommended, `react-hooks` and `react-refresh` (Vite preset). Component files should export only components, so HMR keeps working.
+- **Chat server toolchain:** Node 24+ runs `server/src/index.ts` directly with built-in type stripping, so there is no build step. That's why the server (and `shared/`) must stay erasable TypeScript: `import type`, no `enum`, `namespace` or parameter properties, and relative imports with the `.ts` extension. `server/tsconfig.json` is strict with `noUncheckedIndexedAccess`, and also checks `shared/`. The stack is Fastify 5 (with `@fastify/cors` and `@fastify/rate-limit`), the Anthropic TypeScript SDK and Zod 4, which validates the environment (`config.ts`), request bodies and tool inputs.
 - Static assets go in `public/` (served from the root URL) or `src/assets/` (imported in code).
 - **Brand logo:** `src/assets/logo-emblem.png` is the client's circular poodle emblem, in gold on a transparent background, rendered by `src/components/logo/Logo.tsx`. `public/favicon.png` is the same emblem at 64 px. The client's original files are gold on black. They were converted for the light theme: the black became transparent and the gold was deepened, with the shape left unchanged. The black-background originals are in the git history. The full lockup (emblem, "SHDS" monogram, name and tagline) is the welcome section's `h1`, rendered by `features/welcome/components/brand_lockup/BrandLockup.tsx`, which picks the file for the current theme with `useTheme()`: `src/assets/logo-lockup-light.webp` (from the client's gold-on-white version) and `logo-lockup-dark.webp` (from the gold-on-black one), each with a half-size `-sm` copy for `srcset`. Both had their background made transparent (color to alpha, so edges and the gold gradient are unchanged) and share one canvas size, 1164 × 697. Don't redraw the logo in SVG or CSS.
 - **Photos** are 4:5 portrait WebP files: `src/assets/services/` (960 × 1200, one per service in `features/services/services.ts`) and `src/assets/recent_dogs/` (800 × 1000, listed in `features/welcome/recentDogs.ts`, shown in the welcome carousel).

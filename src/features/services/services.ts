@@ -1,43 +1,22 @@
+import { SERVICE_CATALOG, type ServiceId } from "../../../shared/business.ts";
 import banosPhoto from "../../assets/services/banos.webp";
 import cortesPhoto from "../../assets/services/cortes.webp";
 import groomingPhoto from "../../assets/services/grooming.webp";
 
-export type Service = {
-  id: string;
-  title: string;
-  description: string;
-  /**
-   * Imported photo URL. Use a 4:5 portrait WebP (960 × 1200) with the dog's face in the
-   * upper third: the card's bottom edge fades into the text.
-   */
-  image: string;
+/**
+ * Each service's photo. Use a 4:5 portrait WebP (960 × 1200) with the dog's face in the
+ * upper third: the card's bottom edge fades into the text.
+ */
+const PHOTOS: Record<ServiceId, string> = {
+  grooming: groomingPhoto,
+  banos: banosPhoto,
+  cortes: cortesPhoto,
 };
 
 /**
- * The services offered by the spa.
- *
- * TODO: confirm the descriptions with the client.
+ * The services offered by the spa, with their photos. Names and descriptions live in
+ * `shared/business.ts`, which the chat assistant also reads.
  */
-export const SERVICES: readonly Service[] = [
-  {
-    id: "grooming",
-    title: "Grooming",
-    description:
-      "Baño, cepillado profundo, corte de uñas, limpieza de oídos, perfume y accesorio.",
-    image: groomingPhoto,
-  },
-  {
-    id: "banos",
-    title: "Baños",
-    description:
-      "Hidromasaje, shampoo hipoalergénico, secado profesional y aromaterapia.",
-    image: banosPhoto,
-  },
-  {
-    id: "cortes",
-    title: "Cortes",
-    description:
-      "Corte según raza, a tijera o máquina, perfilado facial y peinado.",
-    image: cortesPhoto,
-  },
-];
+export const SERVICES = SERVICE_CATALOG.map((service) => ({ ...service, image: PHOTOS[service.id] }));
+
+export type Service = (typeof SERVICES)[number];
