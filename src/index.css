@@ -1,5 +1,41 @@
 @import 'tailwindcss';
 
+/* IBM Plex Sans Condensed, the site's only typeface, self-hosted (SIL OFL 1.1, see
+   assets/fonts/ibm_plex_sans_condensed/OFL.txt). Only the upright weights the site uses are shipped:
+   regular for text, semibold and bold for emphasis, and thin for the brand name in the sticky header.
+   The browser downloads a file only when the page uses that weight. */
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  src: url('./assets/fonts/ibm_plex_sans_condensed/ibm-plex-sans-condensed-thin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/ibm_plex_sans_condensed/ibm-plex-sans-condensed-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/ibm_plex_sans_condensed/ibm-plex-sans-condensed-semibold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/ibm_plex_sans_condensed/ibm-plex-sans-condensed-bold.woff2') format('woff2');
+}
+
 @theme {
   /* Light, warm palette: cream page, white cards, dark warm text, gold accents. */
   --color-cream: #faf6ee; /* page background */
@@ -13,11 +49,22 @@
   --color-on-gold: #ffffff; /* text on gold-deep fills */
   --color-danger: #b23a2a;
 
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* One family for now; two tokens so headlines and text can get different fonts later. */
+  --font-display: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --shadow-card: 0 14px 34px -18px rgb(120 90 40 / 0.35);
   --shadow-card-hover: 0 22px 44px -18px rgb(143 109 47 / 0.4);
+
+  /* Entrance for above-the-fold content: rises slightly and fades in. Pair with motion-reduce:animate-none. */
+  --animate-fade-in-up: fade-in-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.98);
+    }
+  }
 
 }
 

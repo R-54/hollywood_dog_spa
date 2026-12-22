@@ -1,8 +1,9 @@
-import ArrowIcon from '../../components/arrow_icon/ArrowIcon.tsx';
-import ButtonLink from '../../components/button_link/ButtonLink.tsx';
-import { BUSINESS, SECTION_IDS } from '../../utils/constants.ts';
-import DogCarousel from './components/dog_carousel/DogCarousel.tsx';
-import { RECENT_DOGS } from './recentDogs.ts';
+import ArrowIcon from "../../components/arrow_icon/ArrowIcon.tsx";
+import ButtonLink from "../../components/button_link/ButtonLink.tsx";
+import { BUSINESS, SECTION_IDS } from "../../utils/constants.ts";
+import BrandLockup from "./components/brand_lockup/BrandLockup.tsx";
+import DogCarousel from "./components/dog_carousel/DogCarousel.tsx";
+import { RECENT_DOGS } from "./recentDogs.ts";
 
 export default function Welcome() {
   return (
@@ -13,13 +14,13 @@ export default function Welcome() {
     >
       <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-x-12 lg:gap-y-10">
         <header className="text-center lg:self-end lg:text-left">
-          <h1 id="welcome-title" className="font-display text-[clamp(2.5rem,9vw,4.5rem)] leading-[1.05] font-semibold text-ink">
-            {BUSINESS.shortName}
+          {/* The lockup is the page title: its alt text is the h1's text for screen readers and search engines. */}
+          <h1 id="welcome-title" className="mx-auto max-w-140 lg:mx-0">
+            <BrandLockup
+              alt={BUSINESS.name}
+              className="animate-fade-in-up motion-reduce:animate-none"
+            />
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-[clamp(1.0625rem,2.6vw,1.25rem)] leading-relaxed text-muted lg:mx-0">
-            Grooming, baños y cortes profesionales con el amor y cuidado que necesitan.
-          </p>
-
         </header>
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
@@ -32,7 +33,11 @@ export default function Welcome() {
             Explorar Servicios
             <ArrowIcon />
           </ButtonLink>
-          <ButtonLink variant="outline" className="sm:min-w-55" href={`#${SECTION_IDS.appointment}`}>
+          <ButtonLink
+            variant="outline"
+            className="sm:min-w-55"
+            href={`#${SECTION_IDS.appointment}`}
+          >
             Agendar Cita
             <ArrowIcon />
           </ButtonLink>

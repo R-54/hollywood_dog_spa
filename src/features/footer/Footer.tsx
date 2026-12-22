@@ -16,7 +16,7 @@ export default function Footer() {
         <div>
           <div className="flex items-center gap-3">
             <Logo size={44} />
-            <span className="font-display text-[1.375rem] text-ink">{BUSINESS.shortName}</span>
+            <span className="font-display text-[1.375rem] text-gold-deep">{BUSINESS.shortName}</span>
           </div>
           <p className="mt-4 max-w-88">{BUSINESS.description}</p>
           <ul className="mt-5 flex gap-3">

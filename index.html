@@ -7,13 +7,7 @@
     <meta name="theme-color" content="#faf6ee" />
     <meta
       name="description"
-      content="Salón Hollywood Dog Spa: grooming, baños especializados y cortes de estilo para tu perrito. Agenda tu cita en línea."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap"
-      rel="stylesheet"
+      content="Salón Hollywood Dog Spa: grooming, baños y cortes para tu perrito. Agenda tu cita en línea."
     />
     <title>Salón Hollywood Dog Spa</title>
     <script>
@@ -22,10 +16,12 @@
       (function () {
         var theme;
         try {
-          theme = localStorage.getItem('theme');
+          theme = localStorage.getItem("theme");
         } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
         }
         document.documentElement.dataset.theme = theme;
       })();

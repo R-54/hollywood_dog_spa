@@ -24,7 +24,7 @@ export default function Header() {
       <div className="container-page relative flex h-full items-center justify-between">
         <a className="flex items-center gap-3.5" href={`#${SECTION_IDS.welcome}`} onClick={closeMenu}>
           <Logo size={42} />
-          <span className="font-display text-2xl font-medium tracking-wide text-ink">
+          <span className="font-display text-2xl font-thin tracking-wide text-gold-deep">
             {BUSINESS.shortName}
           </span>
         </a>

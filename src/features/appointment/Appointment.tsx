@@ -19,7 +19,7 @@ export default function Appointment() {
     >
       <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <header>
-          <h2 id="appointment-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-semibold tracking-tight text-ink">
+          <h2 id="appointment-title" className="font-display text-[clamp(1.875rem,5vw,2.75rem)] tracking-tight text-gold-deep">
             Agendar Cita
           </h2>
           <p className="mt-2 max-w-md text-[clamp(1rem,2.4vw,1.125rem)] text-muted">

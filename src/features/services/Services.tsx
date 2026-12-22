@@ -11,7 +11,7 @@ export default function Services() {
     >
       <div className="container-page">
         <header className="mb-8 md:mb-12">
-          <h2 id="services-title" className="text-[clamp(1.875rem,5vw,2.75rem)] font-semibold tracking-tight text-ink">
+          <h2 id="services-title" className="font-display text-[clamp(1.875rem,5vw,2.75rem)] tracking-tight text-gold-deep">
             Nuestros Servicios
           </h2>
           <p className="mt-2 text-[clamp(1rem,2.4vw,1.125rem)] text-muted">
