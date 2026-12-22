@@ -37,7 +37,7 @@ export default function Chat() {
       <button
         ref={launcherRef}
         type="button"
-        className="fixed right-6 bottom-6 z-40 grid size-16 cursor-pointer place-items-center rounded-full bg-gold-deep text-on-gold shadow-card-hover ring-4 ring-gold/25 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:right-12 sm:bottom-12"
+        className="fixed right-6 bottom-6 z-40 grid size-16 cursor-pointer place-items-center rounded-full bg-gold-deep text-on-gold border-3 border-surface shadow-card-hover ring-2 ring-gold transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:right-12 sm:bottom-12"
         aria-expanded={isOpen}
         aria-controls={isOpen ? PANEL_ID : undefined}
         aria-label={isOpen ? 'Cerrar chat' : 'Abrir chat con el asistente'}
