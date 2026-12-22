@@ -11,6 +11,9 @@ type Dependencies = {
   chatService: ChatService;
 };
 
+/** Trusts the nearest `hops` proxies, as a number does in Fastify's runtime (its types only take the function form). */
+const trustProxyHops = (hops: number) => (_address: string, hop: number) => hop < hops;
+
 /** Builds the HTTP app from its dependencies, without listening, so tests can drive it with `inject`. */
 export async function buildApp({ config, chatService }: Dependencies) {
   const app = Fastify({
@@ -21,8 +24,9 @@ export async function buildApp({ config, chatService }: Dependencies) {
         req: (request) => ({ method: request.method, url: request.url }),
       },
     },
-    trustProxy: config.TRUST_PROXY,
-    bodyLimit: 16 * 1024,
+    trustProxy: typeof config.TRUST_PROXY === 'number' ? trustProxyHops(config.TRUST_PROXY) : config.TRUST_PROXY,
+    // A request carries the session token, which grows with the conversation.
+    bodyLimit: 2 * 1024 * 1024,
   });
 
   await app.register(cors, { origin: config.ALLOWED_ORIGINS, methods: ['GET', 'POST'] });

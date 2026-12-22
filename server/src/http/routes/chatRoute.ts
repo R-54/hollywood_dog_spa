@@ -1,11 +1,11 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { CHAT_ENDPOINT, MAX_MESSAGE_LENGTH } from '../../../../shared/chatProtocol.ts';
-import { SessionBusyError, type ChatService } from '../../chat/chatService.ts';
+import { CHAT_ENDPOINT, MAX_MESSAGE_LENGTH, MAX_SESSION_TOKEN_LENGTH } from '../../../../shared/chatProtocol.ts';
+import type { ChatService } from '../../chat/chatService.ts';
 import { openEventStream } from '../sse.ts';
 
 const ChatRequestSchema = z.strictObject({
-  sessionId: z.uuid().optional(),
+  sessionToken: z.string().min(1).max(MAX_SESSION_TOKEN_LENGTH).optional(),
   message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
 });
 
@@ -25,21 +25,10 @@ export const chatRoute: FastifyPluginAsync<Options> = async (app, { chatService,
         return reply.code(400).send({ error: 'invalid_request', details: z.flattenError(body.error).fieldErrors });
       }
 
-      let turn;
-      try {
-        turn = await chatService.beginTurn(body.data.sessionId);
-      } catch (error) {
-        if (error instanceof SessionBusyError) {
-          return reply.code(409).send({ error: 'session_busy' });
-        }
-        throw error;
-      }
-
       const stream = openEventStream(reply);
       try {
-        await chatService.runTurn(turn, body.data.message, stream.send, stream.signal, request.log);
+        await chatService.runTurn(body.data, stream.send, stream.signal, request.log);
       } finally {
-        turn.release();
         stream.end();
       }
     },

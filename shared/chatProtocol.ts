@@ -9,9 +9,18 @@ export const CHAT_ENDPOINT = '/api/chat';
 /** The longest message a visitor can send. */
 export const MAX_MESSAGE_LENGTH = 500;
 
+/**
+ * The longest session token the server accepts. Tokens grow with the conversation, and the
+ * server's per-session message limit keeps them well under this.
+ */
+export const MAX_SESSION_TOKEN_LENGTH = 1_000_000;
+
 export type ChatRequest = {
-  /** Omit on the first message. The server starts a session and sends its id in a `session` event. */
-  sessionId?: string;
+  /**
+   * The conversation so far, as the last `session` event gave it: encrypted by the server, so the
+   * browser can't read or change it. Omit on the first message.
+   */
+  sessionToken?: string;
   message: string;
 };
 
@@ -28,11 +37,11 @@ export type Handoff = {
   };
 };
 
-export type ChatErrorCode = 'busy' | 'unavailable' | 'session_limit';
+export type ChatErrorCode = 'busy' | 'timeout' | 'unavailable' | 'session_limit';
 
 export type ChatStreamEvent =
-  /** The session this conversation belongs to. Sent when a session starts (or restarts after expiring). */
-  | { type: 'session'; sessionId: string }
+  /** The conversation including this reply, to send back as `sessionToken` with the next message. */
+  | { type: 'session'; token: string }
   /** The next piece of the assistant's reply. */
   | { type: 'delta'; text: string }
   /** The assistant prepared a booking. */

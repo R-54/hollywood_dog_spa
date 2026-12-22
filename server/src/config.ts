@@ -19,14 +19,28 @@ const ConfigSchema = z.object({
     .string()
     .default('http://localhost:5173')
     .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean)),
-  /** Set to true behind a reverse proxy, so rate limits use the visitor's IP. */
-  TRUST_PROXY: booleanFromEnv.default(false),
+  /**
+   * Behind proxies, how to find the visitor's IP for rate limits: true, false, or the number of
+   * proxy hops to trust. Amplify Hosting needs 4.
+   */
+  TRUST_PROXY: z
+    .string()
+    .regex(/^(true|false|\d+)$/, 'Use true, false or a number of proxy hops.')
+    .default('false')
+    .transform((value) => (value === 'true' ? true : value === 'false' ? false : Number(value))),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(20),
+  /**
+   * Encrypts the session tokens that carry each conversation (see sessions/sessionTokens.ts).
+   * Required in production; when it's missing in development, a random one is used per run.
+   */
+  SESSION_SECRET: z.string().min(32, 'Use at least 32 random characters.').optional(),
+  /** A conversation is forgotten this long after its last reply. */
   SESSION_TTL_MINUTES: z.coerce.number().int().positive().default(30),
-  MAX_SESSIONS: z.coerce.number().int().positive().default(10_000),
   MAX_USER_TURNS: z.coerce.number().int().positive().default(40),
+  /** A reply still running after this long is stopped. Keep it under the hosting's request time limit. */
+  TURN_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(25),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

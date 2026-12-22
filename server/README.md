@@ -7,7 +7,8 @@ visitor sends to the salon, where staff confirm it and carry on the conversation
 
 ## Setup
 
-Requires Node 24 or later. The server runs TypeScript directly (Node strips the types), so there is no build step.
+Requires Node 24 or later. In development Node runs the TypeScript directly (it strips the types); for
+production, `npm run build` bundles the server into `dist/index.mjs` with esbuild.
 
 ```sh
 cd server
@@ -22,7 +23,8 @@ In another terminal, run `npm run dev` at the repo root. Vite proxies `/api` to 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start with file watching, reading `.env` if present |
-| `npm start` | Start for production |
+| `npm run build` | Bundle the server into `dist/index.mjs` (with `shared/`; packages stay in `node_modules`) |
+| `npm start` | Start the bundle, for production (run `npm run build` first) |
 | `npm run typecheck` | Type-check the server and `shared/` |
 | `npm test` | Run the tests (Claude is mocked, so they cost nothing) |
 
@@ -48,7 +50,7 @@ src/
 │       ├── schemas.ts       # input fields several tools share
 │       ├── get_availability/getAvailability.ts           (+ test)
 │       └── prepare_appointment/prepareAppointment.ts     (+ test)
-├── sessions/                # SessionStore interface and its in-memory version
+├── sessions/                # the Session type and the encrypted session tokens
 └── lib/                     # clock and logger types
 ```
 
@@ -66,15 +68,21 @@ touching the chat service, and tests swap in fakes.
 3. Add it to `TOOLS` in `toolset.ts`, mention when to use it in `systemPrompt.ts`, and put its test
    beside it (`createTestContext()` in `testContext.ts` gives a fixed clock).
 
-- `POST /api/chat` takes `{ sessionId?, message }` and answers with server-sent events: `session`,
-  `delta`, `handoff`, `done` or `error`. The contract is in `shared/chatProtocol.ts`.
-- The server owns the conversation. The browser only sends the new message, so it can't rewrite
-  what the assistant said or the tools returned.
+- `POST /api/chat` takes `{ sessionToken?, message }` and answers with server-sent events: `delta`,
+  `handoff`, `session`, `done` or `error`. The contract is in `shared/chatProtocol.ts`.
+- **The server stores no conversations.** After each reply it seals the conversation into a token
+  (compressed, then encrypted and authenticated with AES-256-GCM using `SESSION_SECRET`) and sends it
+  in the `session` event; the browser sends it back with the next message. The visitor can't read
+  or change it: a changed, expired (`SESSION_TTL_MINUTES`) or foreign token just starts a new
+  conversation. So any server instance can answer any message, which serverless hosting needs.
+  Changing `SESSION_SECRET` ends every open conversation.
 - Availability, holidays and the WhatsApp message come from `shared/`, the same code the booking form uses.
 - The assistant re-checks every booking on the server before making the link, and the link is
   built by the server, never written by the model.
-- Limits: requests per minute per IP, one reply at a time per session, `MAX_USER_TURNS` messages per
-  session, a 500-character message limit and a 6-request cap per reply.
+- Limits: requests per minute per IP (per instance), `MAX_USER_TURNS` messages per conversation, a
+  500-character message limit, a 6-request cap per reply, and `TURN_TIMEOUT_SECONDS` per reply, after
+  which the visitor gets a "please ask again" message instead of the hosting cutting the request off.
+  The chat widget sends one message at a time.
 - Logs carry token usage per reply, but never what visitors write.
 
 ## Changing what the assistant knows
@@ -90,11 +98,34 @@ Restart the server after a change. The website picks up the same changes on its 
 
 ## Deploying
 
-Run one Node process behind HTTPS with `ANTHROPIC_API_KEY`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS` set to
-the website's URL, and `TRUST_PROXY=true` if it sits behind a proxy. Point the website at it with
-`VITE_CHAT_API_URL`, or serve both from one origin and route `/api` to this server. Proxies must not
-buffer `text/event-stream` responses.
+The site and this server deploy together to **AWS Amplify Gen 3**, configured in `amplify.jsonc` at
+the repo root. Amplify's build installs both packages, bundles the server (`npm run build` here),
+builds the website, and packages both with the Node.js adapter (`@aws-amplifygen3/adapter-nodejs`):
+requests under `/api` go to this server, and everything else is served from `dist/`. One domain, so no
+CORS or `VITE_CHAT_API_URL` is needed.
 
-Conversations live in memory: they are lost on restart, and they aren't shared between processes.
-To run more than one instance, implement `SessionStore` (and the per-session lock in
-`chatService.ts`) on a shared store such as Redis.
+The server runs as on-demand functions: instances start and stop with traffic and several can run at
+once (hence the session tokens), and each request has a time limit (hence `TURN_TIMEOUT_SECONDS`,
+25 s by default). Replies stream as server-sent events. The launcher sets `HOST`, `PORT` and
+`NODE_ENV=production`.
+
+Settings for each Amplify environment (they take effect on the next deploy):
+
+```sh
+printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e production
+openssl rand -base64 48 | tr -d '\n' | aws amplifygen3 var set SESSION_SECRET --secret -e production
+aws amplifygen3 var set TRUST_PROXY 4 -e production
+```
+
+Then `aws amplifygen3 deploy` (to the `preview` environment) and, once checked, `aws amplifygen3
+deploy -e production`. Logs: `aws amplifygen3 logs -e <env>` (runtime logs are the server's JSON lines).
+
+To package locally the way Amplify does: `npm ci && npm ci --prefix server`, then the `deploy.build`
+command from `amplify.jsonc`, and look in `.amplify/`. On Windows, run it outside a OneDrive-synced
+folder (OneDrive can block the adapter's final rename), and in Git Bash set `MSYS_NO_PATHCONV=1` so
+`/api` isn't turned into a Windows path.
+
+**Another host:** any Node 24 host works with `npm ci && npm run build && npm start` in `server/`
+behind HTTPS, with `SESSION_SECRET`, `ANTHROPIC_API_KEY`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS` set to the
+website's URL and `TRUST_PROXY` set for its proxies. Build the site with `VITE_CHAT_API_URL` pointing
+at the server. Proxies must not buffer `text/event-stream` responses.

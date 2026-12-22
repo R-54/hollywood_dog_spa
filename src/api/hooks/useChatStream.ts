@@ -5,11 +5,12 @@ import { streamChat, type ChatStreamEvent } from '../chat.ts';
 export const isAbortError = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
 
 /**
- * Sends messages to the chat assistant, keeping the conversation's session id between messages.
- * A new message, or unmounting, cancels the reply still streaming.
+ * Sends messages to the chat assistant. The server returns the conversation as an encrypted token
+ * after each reply; this keeps the latest one and sends it with the next message. A new message,
+ * or unmounting, cancels the reply still streaming.
  */
 export function useChatStream() {
-  const sessionId = useRef<string | undefined>(undefined);
+  const sessionToken = useRef<string | undefined>(undefined);
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => () => controller.current?.abort(), []);
@@ -20,9 +21,9 @@ export function useChatStream() {
     controller.current = current;
 
     await streamChat(
-      { sessionId: sessionId.current, message },
+      { sessionToken: sessionToken.current, message },
       (event) => {
-        if (event.type === 'session') sessionId.current = event.sessionId;
+        if (event.type === 'session') sessionToken.current = event.token;
         onEvent(event);
       },
       current.signal,

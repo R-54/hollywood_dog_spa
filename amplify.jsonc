@@ -1,0 +1,14 @@
+{
+  // Amplify Gen 3: the website (dist/) and the chat server (server/) deploy together, on one domain.
+  // The app name is the <name> in its <name>.amplify.app URL: change it before the first deploy.
+  "name": "hollywood-dog-spa",
+  "deploy": {
+    // The website and the server have separate dependencies.
+    "install": "npm ci && npm ci --prefix server",
+    // Bundles the server to server/dist/index.mjs, then the adapter runs the root `build` script
+    // (the website, into dist/) and packages both: requests under /api go to the server, the rest
+    // are served from dist/.
+    "build": "npm run build --prefix server && adapter-nodejs build --entrypoint server/dist/index.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
+  }
+}

@@ -15,6 +15,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.1",
     "@babel/core": "^7.29.21",
     "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.3.2",

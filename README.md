@@ -60,7 +60,8 @@ Run these from `server/`:
 | Command             | What it does                                                     |
 | ------------------- | ---------------------------------------------------------------- |
 | `npm run dev`       | Start the server with file watching, reading `.env` if present   |
-| `npm start`         | Start the server for production                                  |
+| `npm run build`     | Bundle the server into `dist/index.mjs` for production           |
+| `npm start`         | Start the bundled server (after `npm run build`)                 |
 | `npm test`          | Run the server's tests (Claude is mocked: no API calls, no cost) |
 | `npm run typecheck` | Type-check the server and `shared/`                              |
 
@@ -123,5 +124,15 @@ These are still placeholders (each is marked with a `TODO` in the code):
 
 ## Deployment
 
-- **Website:** `npm run build` produces a static site in `dist/`. Upload that folder to any static host, such as Netlify, Vercel, GitHub Pages or AWS Amplify.
-- **Chat server:** run `npm start` in `server/` on a host that runs Node 24+, behind HTTPS, with `ANTHROPIC_API_KEY`, `HOST=0.0.0.0` and `ALLOWED_ORIGINS` set to the website's URL. Then either build the site with `VITE_CHAT_API_URL` set to the server's URL, or serve both from one domain and route `/api` to the server. Details in [server/README.md](server/README.md#deploying).
+The site and the chat server deploy together to [AWS Amplify Gen 3](https://aws.amazon.com/amplify/), as configured in `amplify.jsonc`: requests under `/api` go to the server and everything else is the static site, on one domain. You need the AWS CLI v2 (it includes `aws amplifygen3`) and AWS credentials (`aws login`).
+
+```bash
+aws amplifygen3 create --name hollywood-dog-spa   # once: creates the app (the name is in its URL)
+printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e preview -e production
+openssl rand -base64 48 | tr -d '\n' | aws amplifygen3 var set SESSION_SECRET --secret -e preview -e production
+aws amplifygen3 var set TRUST_PROXY 4 -e preview -e production
+aws amplifygen3 deploy                            # to the preview environment; prints its URL
+aws amplifygen3 deploy -e production              # once preview works
+```
+
+To deploy on every push instead, connect the GitHub repository: `aws amplifygen3 app edit --git . --git-branch main`. More in [server/README.md](server/README.md#deploying), including hosting the server elsewhere.
