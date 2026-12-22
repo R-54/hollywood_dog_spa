@@ -125,7 +125,7 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
           placeholder="Escribe tu mensaje…"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-cream px-3.5 text-[0.9375rem] text-ink transition-colors placeholder:text-muted/60 hover:border-gold/40 focus:border-gold"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-cream px-3.5 text-base text-ink transition-colors placeholder:text-muted/60 hover:border-gold/40 focus:border-gold"
         />
         <button
           type="submit"
