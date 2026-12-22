@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { MAX_MESSAGE_LENGTH, type useChat } from '../../hooks/useChat.ts';
+import { useOnScreenKeyboard } from '../../hooks/useOnScreenKeyboard.ts';
 import { usePoodleAnimation } from '../../hooks/usePoodleAnimation.ts';
 import ChatMessage from '../chat_message/ChatMessage.tsx';
 import PoodleSprite from '../poodle_sprite/PoodleSprite.tsx';
@@ -28,7 +29,8 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
   const { messages, isReplying, sendMessage } = chat;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const keyboard = useOnScreenKeyboard();
   const poodle = usePoodleAnimation(isReplying ? 'thinking' : draft.trim() ? 'listening' : 'idle', 'greet');
 
   // React when a reply arrives. The greeting is already on screen when the window opens.
@@ -39,13 +41,18 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
     if (lastMessage.role === 'assistant') poodle.play('delighted');
   }
 
+  // Ready to type with a mouse and keyboard. On touch screens focusing would open the
+  // on-screen keyboard over the greeting, so the visitor taps the box when ready.
   useEffect(() => {
-    inputRef.current?.focus();
+    if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus();
   }, []);
 
+  // Keep the newest message in view, also when the keyboard shrinks the window. Scrolls only
+  // the conversation: scrollIntoView would also scroll the page behind it.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages, isReplying]);
+    const list = scrollRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, isReplying, keyboard.height]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -60,11 +67,19 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
       id={id}
       role="dialog"
       aria-labelledby={`${id}-title`}
+      // While an on-screen keyboard is open, fill the part of the screen it leaves visible, so
+      // the message box sits right above the keyboard instead of behind it.
+      style={keyboard.isOpen ? { top: keyboard.top + 8, height: keyboard.height - 16, bottom: 'auto' } : undefined}
       className="fixed inset-x-3 bottom-26 z-40 flex h-[min(34rem,calc(100svh-var(--header-height)-12.5rem))] origin-bottom-right animate-fade-in-up flex-col rounded-2xl border border-line bg-surface shadow-card-hover motion-reduce:animate-none sm:inset-x-auto sm:right-12 sm:bottom-32 sm:h-[min(34rem,calc(100svh-var(--header-height)-14rem))] sm:w-96"
     >
       {/* The ledge in the art (87.9% down the frame) sits on the window's top border, so the
-          dog peeks over it with its paws resting on the edge. */}
-      <div className="pointer-events-none absolute bottom-full left-4 z-10 h-24 translate-y-[12.1%]">
+          dog peeks over it with its paws resting on the edge. It steps aside while the keyboard
+          is open, to leave the little room there is to the conversation. */}
+      <div
+        className={`pointer-events-none absolute bottom-full left-4 z-10 h-24 translate-y-[12.1%] ${
+          keyboard.isOpen ? 'hidden' : ''
+        }`}
+      >
         <PoodleSprite
           frame={poodle.frame}
           className="h-full origin-bottom animate-peek-up motion-reduce:animate-none"
@@ -90,7 +105,7 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
         <ol className="flex flex-col gap-3" aria-live="polite" aria-label="Conversación">
           {messages.map((message) => (
             <ChatMessage key={message.id} role={message.role} text={message.text} />
@@ -109,7 +124,6 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
             ))}
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       <form className="flex items-center gap-2 border-t border-line p-3" onSubmit={handleSubmit}>
