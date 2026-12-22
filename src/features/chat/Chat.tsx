@@ -28,17 +28,19 @@ export default function Chat() {
   const close = () => {
     setIsOpen(false);
     poodle.play('wave');
-    launcherRef.current?.focus();
   };
+
+  // Back to the launcher once the chat closes. Done after rendering, because on phones the
+  // launcher is hidden while the chat is open and can't take focus until it shows again.
+  useEffect(() => {
+    if (!isOpen && hasOpened) launcherRef.current?.focus();
+  }, [isOpen, hasOpened]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-        launcherRef.current?.focus();
-      }
+      if (event.key === 'Escape') setIsOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -48,7 +50,13 @@ export default function Chat() {
     <>
       {isOpen && <ChatPanel id={PANEL_ID} chat={chat} onClose={close} />}
 
-      <div className="fixed right-6 bottom-6 z-40 sm:right-12 sm:bottom-12">
+      {/* On phones the open window covers this corner and has its own close button, so the
+          launcher steps aside until the chat closes, then rises back in. */}
+      <div
+        className={`fixed right-6 bottom-6 z-40 animate-fade-in-up motion-reduce:animate-none sm:right-12 sm:bottom-12 ${
+          isOpen ? 'max-sm:hidden' : ''
+        }`}
+      >
         {isNudging && (
           // Repeats the button's label visually, so screen readers skip it.
           <button

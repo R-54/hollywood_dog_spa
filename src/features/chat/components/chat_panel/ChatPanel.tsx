@@ -70,7 +70,7 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
       // While an on-screen keyboard is open, fill the part of the screen it leaves visible, so
       // the message box sits right above the keyboard instead of behind it.
       style={keyboard.isOpen ? { top: keyboard.top + 8, height: keyboard.height - 16, bottom: 'auto' } : undefined}
-      className="fixed inset-x-3 bottom-26 z-40 flex h-[min(34rem,calc(100svh-var(--header-height)-12.5rem))] origin-bottom-right animate-fade-in-up flex-col rounded-2xl border border-line bg-surface shadow-card-hover motion-reduce:animate-none sm:inset-x-auto sm:right-12 sm:bottom-32 sm:h-[min(34rem,calc(100svh-var(--header-height)-14rem))] sm:w-96"
+      className="fixed inset-x-3 bottom-3 z-40 flex h-[min(34rem,calc(100svh-var(--header-height)-7rem))] origin-bottom-right animate-fade-in-up flex-col rounded-2xl border border-line bg-surface shadow-card-hover motion-reduce:animate-none sm:inset-x-auto sm:right-12 sm:bottom-32 sm:h-[min(34rem,calc(100svh-var(--header-height)-14rem))] sm:w-96"
     >
       {/* The ledge in the art (87.9% down the frame) sits on the window's top border, so the
           dog peeks over it with its paws resting on the edge. It steps aside while the keyboard
@@ -95,7 +95,7 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
         </div>
         <button
           type="button"
-          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:bg-gold-soft hover:text-gold-deep"
+          className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] border-gold bg-surface text-gold-deep transition-colors hover:bg-gold-soft"
           aria-label="Cerrar chat"
           onClick={onClose}
         >
