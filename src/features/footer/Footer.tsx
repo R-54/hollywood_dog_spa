@@ -23,7 +23,7 @@ export default function Footer() {
             <li>
               <a
                 className={SOCIAL_LINK}
-                href={BUSINESS.social.instagram}
+                href={BUSINESS.social.instagram.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -34,7 +34,7 @@ export default function Footer() {
             <li>
               <a
                 className={SOCIAL_LINK}
-                href={BUSINESS.social.facebook}
+                href={BUSINESS.social.facebook.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
@@ -59,8 +59,18 @@ export default function Footer() {
               </a>
             </li>
             <li>
+              <a className={LINK} href={BUSINESS.social.instagram.href} target="_blank" rel="noopener noreferrer">
+                {BUSINESS.social.instagram.display}
+              </a>
+            </li>
+            <li>
               <a className={LINK} href={`mailto:${BUSINESS.email}`}>
                 {BUSINESS.email}
+              </a>
+            </li>
+            <li>
+              <a className={LINK} href={BUSINESS.social.facebook.href} target="_blank" rel="noopener noreferrer">
+                {BUSINESS.social.facebook.display}
               </a>
             </li>
           </ul>
@@ -81,6 +91,14 @@ export default function Footer() {
           >
             Ver en el mapa
           </a>
+          <iframe
+            className="mt-4 aspect-4/3 w-full max-w-88 rounded-xl border border-line bg-cream"
+            src={BUSINESS.address.mapEmbedUrl}
+            title={`Mapa: ${BUSINESS.address.lines.join(', ')}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
         </div>
 
         <div>

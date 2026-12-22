@@ -2,9 +2,11 @@
  * Business details used by the website and the chat assistant's server. Plain data with no
  * imports, so it runs in the browser and in Node.
  *
- * TODO: the contact details, address, hours and social links below are
- * placeholders. Replace them with the client's real information before launch.
+ * TODO: the phone, WhatsApp and hours below are placeholders.
+ * Replace them with the client's real information before launch.
  */
+const MAP_QUERY = encodeURIComponent('Av. Francisco Sarabia 1512, Tampico, Tamaulipas');
+
 export const BUSINESS = {
   name: 'Salón Hollywood Dog Spa',
   shortName: 'SHDS',
@@ -13,10 +15,13 @@ export const BUSINESS = {
     'Grooming, baños especializados y cortes de estilo para tu perrito, con el cuidado y el cariño que merece.',
   phone: { display: '+52 55 0000 0000', href: 'tel:+525500000000' },
   whatsapp: { display: 'WhatsApp', href: 'https://wa.me/525500000000' },
-  email: 'contacto@ejemplo.com',
+  email: 'dogspasalonhollywood@gmail.com',
   address: {
-    lines: ['Calle Ejemplo 123, Col. Centro', 'Ciudad de México, CP 00000'],
-    mapUrl: 'https://www.google.com/maps',
+    lines: ['Av. Francisco Sarabia 1512', 'Tampico, Tamaulipas'],
+    /** Opens the address in Google Maps. */
+    mapUrl: `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`,
+    /** The embeddable map shown in the footer (no API key needed). */
+    mapEmbedUrl: `https://www.google.com/maps?q=${MAP_QUERY}&output=embed`,
   },
   /** Shown on the site and told by the assistant. Keep in step with `SLOTS_BY_WEEKDAY` in `schedule.ts`. */
   hours: [
@@ -24,8 +29,8 @@ export const BUSINESS = {
     { days: 'Sábado y domingo', time: '10:00 – 16:00' },
   ],
   social: {
-    instagram: 'https://www.instagram.com/',
-    facebook: 'https://www.facebook.com/',
+    instagram: { display: '@shds_dog_spa', href: 'https://www.instagram.com/shds_dog_spa' },
+    facebook: { display: 'Facebook', href: 'https://www.facebook.com/share/18d2Xc7QAR/' },
   },
 } as const;
 
