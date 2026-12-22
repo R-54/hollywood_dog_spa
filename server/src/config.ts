@@ -31,14 +31,6 @@ const ConfigSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(20),
-  /**
-   * Encrypts the session tokens that carry each conversation (see sessions/sessionTokens.ts).
-   * Required in production; when it's missing in development, a random one is used per run.
-   */
-  SESSION_SECRET: z.string().min(32, 'Use at least 32 random characters.').optional(),
-  /** A conversation is forgotten this long after its last reply. */
-  SESSION_TTL_MINUTES: z.coerce.number().int().positive().default(30),
-  MAX_USER_TURNS: z.coerce.number().int().positive().default(40),
   /** A reply still running after this long is stopped. Keep it under the hosting's request time limit. */
   TURN_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(25),
 });

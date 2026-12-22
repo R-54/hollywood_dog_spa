@@ -25,8 +25,8 @@ export async function buildApp({ config, chatService }: Dependencies) {
       },
     },
     trustProxy: typeof config.TRUST_PROXY === 'number' ? trustProxyHops(config.TRUST_PROXY) : config.TRUST_PROXY,
-    // A request carries the session token, which grows with the conversation.
-    bodyLimit: 2 * 1024 * 1024,
+    // A request carries the recent chat: at most 20 messages of 4,000 characters.
+    bodyLimit: 512 * 1024,
   });
 
   await app.register(cors, { origin: config.ALLOWED_ORIGINS, methods: ['GET', 'POST'] });

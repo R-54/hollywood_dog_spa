@@ -39,7 +39,7 @@ src/
 │   ├── routes/              # chatRoute (+ test), healthRoute
 │   └── sse.ts               # server-sent events writer
 ├── chat/
-│   └── chatService.ts       # sessions, limits, errors → events for the visitor
+│   └── chatService.ts       # history → conversation, deadline, errors → events for the visitor
 ├── assistant/
 │   ├── assistant.ts         # the Assistant interface chatService depends on
 │   ├── claudeAssistant.ts   # its Claude implementation: the streaming tool-use loop (+ test)
@@ -50,7 +50,6 @@ src/
 │       ├── schemas.ts       # input fields several tools share
 │       ├── get_availability/getAvailability.ts           (+ test)
 │       └── prepare_appointment/prepareAppointment.ts     (+ test)
-├── sessions/                # the Session type and the encrypted session tokens
 └── lib/                     # clock and logger types
 ```
 
@@ -68,19 +67,18 @@ touching the chat service, and tests swap in fakes.
 3. Add it to `TOOLS` in `toolset.ts`, mention when to use it in `systemPrompt.ts`, and put its test
    beside it (`createTestContext()` in `testContext.ts` gives a fixed clock).
 
-- `POST /api/chat` takes `{ sessionToken?, message }` and answers with server-sent events: `delta`,
-  `handoff`, `session`, `done` or `error`. The contract is in `shared/chatProtocol.ts`.
-- **The server stores no conversations.** After each reply it seals the conversation into a token
-  (compressed, then encrypted and authenticated with AES-256-GCM using `SESSION_SECRET`) and sends it
-  in the `session` event; the browser sends it back with the next message. The visitor can't read
-  or change it: a changed, expired (`SESSION_TTL_MINUTES`) or foreign token just starts a new
-  conversation. So any server instance can answer any message, which serverless hosting needs.
-  Changing `SESSION_SECRET` ends every open conversation.
+- `POST /api/chat` takes `{ history?, message }` and answers with server-sent events: `delta`,
+  `handoff`, `done` or `error`. The contract is in `shared/chatProtocol.ts`.
+- **The server stores no conversations.** The browser sends the chat so far with each message: its
+  last 20 messages as plain text (`{ role, text }`), which the server checks (roles, lengths, count)
+  and passes to Claude. So any server instance can answer any message, which serverless hosting
+  needs. A visitor could edit their own history, which at worst confuses their own chat: the
+  assistant can't change anything, and every booking is re-checked on the server.
 - Availability, holidays and the WhatsApp message come from `shared/`, the same code the booking form uses.
 - The assistant re-checks every booking on the server before making the link, and the link is
   built by the server, never written by the model.
-- Limits: requests per minute per IP (per instance), `MAX_USER_TURNS` messages per conversation, a
-  500-character message limit, a 6-request cap per reply, and `TURN_TIMEOUT_SECONDS` per reply, after
+- Limits: requests per minute per IP (per instance), a 500-character message limit, 20 earlier
+  messages of up to 4,000 characters, a 6-request cap per reply, and `TURN_TIMEOUT_SECONDS` per reply, after
   which the visitor gets a "please ask again" message instead of the hosting cutting the request off.
   The chat widget sends one message at a time.
 - Logs carry token usage per reply, but never what visitors write.
@@ -105,7 +103,7 @@ requests under `/api` go to this server, and everything else is served from `dis
 CORS or `VITE_CHAT_API_URL` is needed.
 
 The server runs as on-demand functions: instances start and stop with traffic and several can run at
-once (hence the session tokens), and each request has a time limit (hence `TURN_TIMEOUT_SECONDS`,
+once (hence the browser sending the history), and each request has a time limit (hence `TURN_TIMEOUT_SECONDS`,
 25 s by default). Replies stream as server-sent events. The launcher sets `HOST`, `PORT` and
 `NODE_ENV=production`.
 
@@ -113,7 +111,6 @@ Settings for each Amplify environment (they take effect on the next deploy):
 
 ```sh
 printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e production
-openssl rand -base64 48 | tr -d '\n' | aws amplifygen3 var set SESSION_SECRET --secret -e production
 aws amplifygen3 var set TRUST_PROXY 4 -e production
 ```
 
@@ -126,6 +123,6 @@ folder (OneDrive can block the adapter's final rename), and in Git Bash set `MSY
 `/api` isn't turned into a Windows path.
 
 **Another host:** any Node 24 host works with `npm ci && npm run build && npm start` in `server/`
-behind HTTPS, with `SESSION_SECRET`, `ANTHROPIC_API_KEY`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS` set to the
+behind HTTPS, with `ANTHROPIC_API_KEY`, `HOST=0.0.0.0`, `ALLOWED_ORIGINS` set to the
 website's URL and `TRUST_PROXY` set for its proxies. Build the site with `VITE_CHAT_API_URL` pointing
 at the server. Proxies must not buffer `text/event-stream` responses.

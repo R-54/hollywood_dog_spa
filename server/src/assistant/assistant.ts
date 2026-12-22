@@ -3,8 +3,7 @@ import type { Handoff } from '../../../shared/chatProtocol.ts';
 
 /**
  * What the chat service needs from an AI assistant. `claudeAssistant.ts` implements it with
- * Claude; tests use fakes. The conversation uses Claude's message format, since that is what the
- * sessions store and replay.
+ * Claude; tests use fakes. The conversation uses Claude's message format.
  */
 export type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 
@@ -23,9 +22,9 @@ export type TurnUsage = {
 };
 
 export type TurnResult =
-  /** `messages` are the turn's new messages (replies and tool results), to append to the history. */
+  /** `messages` are the turn's new messages: replies, tool calls and tool results. */
   | { status: 'completed'; messages: MessageParam[]; usage: TurnUsage }
-  /** The model declined to answer. Nothing should be added to the history. */
+  /** The model declined to answer. */
   | { status: 'refused'; usage: TurnUsage };
 
 /** Answers one visitor message. `conversation` is the history plus the new user message. */

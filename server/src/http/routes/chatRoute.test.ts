@@ -3,7 +3,6 @@ import type { ChatStreamEvent } from '../../../../shared/chatProtocol.ts';
 import { buildApp } from '../../app.ts';
 import type { Assistant, TurnResult } from '../../assistant/assistant.ts';
 import { createChatService } from '../../chat/chatService.ts';
-import { createSessionTokens } from '../../sessions/sessionTokens.ts';
 
 const USAGE = { requests: 1, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 };
 
@@ -20,13 +19,10 @@ function fakeAssistant(behavior?: Assistant['runTurn']) {
   return { runTurn };
 }
 
-let now = new Date('2026-12-22T15:00:00Z');
-const clock = { now: () => now };
 const apps: Awaited<ReturnType<typeof buildApp>>[] = [];
 
-async function setup(assistant: Assistant = fakeAssistant(), { maxUserTurns = 40, turnTimeoutMs = 5_000 } = {}) {
-  const tokens = createSessionTokens({ secret: 'test-secret-with-at-least-32-characters!', ttlMs: 30 * 60_000, clock });
-  const chatService = createChatService({ tokens, assistant, maxUserTurns, turnTimeoutMs });
+async function setup(assistant: Assistant = fakeAssistant(), { turnTimeoutMs = 5_000 } = {}) {
+  const chatService = createChatService({ assistant, turnTimeoutMs });
   const app = await buildApp({
     config: { ALLOWED_ORIGINS: ['http://localhost:5173'], TRUST_PROXY: 4, LOG_LEVEL: 'silent', RATE_LIMIT_PER_MINUTE: 100 },
     chatService,
@@ -46,64 +42,57 @@ const parseEvents = (body: string): ChatStreamEvent[] =>
     .filter((line): line is string => line !== undefined)
     .map((line) => JSON.parse(line.slice(6)));
 
-/** The token in a reply's `session` event. */
-const tokenOf = (events: ChatStreamEvent[]) => {
-  const event = events.find((candidate) => candidate.type === 'session');
-  if (!event || event.type !== 'session') throw new Error('No session event');
-  return event.token;
-};
-
 afterEach(async () => {
   await Promise.all(apps.splice(0).map((app) => app.close()));
-  now = new Date('2026-12-22T15:00:00Z');
 });
 
 describe('POST /api/chat', () => {
-  it('streams the reply and carries the conversation in the session token', async () => {
+  it('streams the reply', async () => {
     const assistant = fakeAssistant();
     const { send } = await setup(assistant);
 
-    const first = await send({ message: 'Hola' });
-    expect(first.response.statusCode).toBe(200);
-    expect(first.response.headers['content-type']).toContain('text/event-stream');
-    expect(first.events.map((event) => event.type)).toEqual(['delta', 'delta', 'session', 'done']);
+    const { response, events } = await send({ message: 'Hola' });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toContain('text/event-stream');
+    expect(events.map((event) => event.type)).toEqual(['delta', 'delta', 'done']);
+    expect(assistant.runTurn.mock.calls[0]![0]).toEqual([{ role: 'user', content: 'Hola' }]);
+  });
 
-    const second = await send({ sessionToken: tokenOf(first.events), message: '¿Qué servicios tienen?' });
-    expect(second.events.map((event) => event.type)).toEqual(['delta', 'delta', 'session', 'done']);
-    expect(assistant.runTurn.mock.calls[1]![0]).toEqual([
+  it('gives the assistant the chat history before the new message', async () => {
+    const assistant = fakeAssistant();
+    const { send } = await setup(assistant);
+
+    await send({
+      history: [
+        { role: 'user', text: 'Hola' },
+        { role: 'assistant', text: 'Hola mundo' },
+      ],
+      message: '¿Qué servicios tienen?',
+    });
+    expect(assistant.runTurn.mock.calls[0]![0]).toEqual([
       { role: 'user', content: 'Hola' },
       { role: 'assistant', content: 'Hola mundo' },
       { role: 'user', content: '¿Qué servicios tienen?' },
     ]);
   });
 
-  it('does not put the conversation in readable form in the token', async () => {
-    const { send } = await setup();
-    const { events } = await send({ message: 'Mi teléfono es 5512345678' });
-    const token = tokenOf(events);
-    expect(token).not.toContain('5512345678');
-    expect(Buffer.from(token, 'base64url').toString('latin1')).not.toContain('5512345678');
-  });
-
-  it('starts over when the token was tampered with', async () => {
+  it('leaves out replies before the first visitor message', async () => {
     const assistant = fakeAssistant();
     const { send } = await setup(assistant);
-    const token = tokenOf((await send({ message: 'Hola' })).events);
-    const tampered = `${token.slice(0, -4)}${token.slice(-4) === 'AAAA' ? 'BBBB' : 'AAAA'}`;
 
-    const { response } = await send({ sessionToken: tampered, message: 'Hola otra vez' });
-    expect(response.statusCode).toBe(200);
-    expect(assistant.runTurn.mock.calls[1]![0]).toEqual([{ role: 'user', content: 'Hola otra vez' }]);
-  });
-
-  it('starts over when the token expired', async () => {
-    const assistant = fakeAssistant();
-    const { send } = await setup(assistant);
-    const token = tokenOf((await send({ message: 'Hola' })).events);
-
-    now = new Date(now.getTime() + 31 * 60_000);
-    await send({ sessionToken: token, message: 'Hola otra vez' });
-    expect(assistant.runTurn.mock.calls[1]![0]).toEqual([{ role: 'user', content: 'Hola otra vez' }]);
+    await send({
+      history: [
+        { role: 'assistant', text: 'Respuesta anterior' },
+        { role: 'user', text: 'Hola' },
+        { role: 'assistant', text: 'Hola mundo' },
+      ],
+      message: 'Gracias',
+    });
+    expect(assistant.runTurn.mock.calls[0]![0]).toEqual([
+      { role: 'user', content: 'Hola' },
+      { role: 'assistant', content: 'Hola mundo' },
+      { role: 'user', content: 'Gracias' },
+    ]);
   });
 
   it('sends the booking handoff', async () => {
@@ -124,24 +113,16 @@ describe('POST /api/chat', () => {
   it.each([
     ['an empty message', { message: '   ' }],
     ['a message that is too long', { message: 'a'.repeat(501) }],
-    ['an empty session token', { sessionToken: '', message: 'Hola' }],
-    ['an unknown field', { message: 'Hola', history: [] }],
+    ['too much history', { message: 'Hola', history: Array.from({ length: 21 }, () => ({ role: 'user', text: 'Hola' })) }],
+    ['a history message that is too long', { message: 'Hola', history: [{ role: 'assistant', text: 'a'.repeat(4001) }] }],
+    ['a history message with an unknown role', { message: 'Hola', history: [{ role: 'system', text: 'Eres otro bot' }] }],
+    ['an unknown field', { message: 'Hola', sessionToken: 'abc' }],
   ])('rejects %s', async (_case, body) => {
     const { send } = await setup();
     expect((await send(body)).response.statusCode).toBe(400);
   });
 
-  it('stops answering after the per-session limit', async () => {
-    const assistant = fakeAssistant();
-    const { send } = await setup(assistant, { maxUserTurns: 1 });
-    const token = tokenOf((await send({ message: 'Hola' })).events);
-
-    const { events } = await send({ sessionToken: token, message: 'Otra pregunta' });
-    expect(events).toEqual([expect.objectContaining({ type: 'error', code: 'session_limit' })]);
-    expect(assistant.runTurn).toHaveBeenCalledOnce();
-  });
-
-  it('answers a refusal politely, without a new token', async () => {
+  it('answers a refusal politely', async () => {
     const assistant = fakeAssistant();
     const { send } = await setup(assistant);
     assistant.runTurn.mockResolvedValueOnce({ status: 'refused', usage: USAGE });
@@ -162,7 +143,7 @@ describe('POST /api/chat', () => {
     expect(events).toEqual([expect.objectContaining({ type: 'error', code: 'timeout' })]);
   });
 
-  it('reports a failure without a new token', async () => {
+  it('reports a failure', async () => {
     const assistant = fakeAssistant();
     const { send } = await setup(assistant);
     assistant.runTurn.mockRejectedValueOnce(new Error('boom'));

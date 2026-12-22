@@ -1,11 +1,24 @@
 import type { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { CHAT_ENDPOINT, MAX_MESSAGE_LENGTH, MAX_SESSION_TOKEN_LENGTH } from '../../../../shared/chatProtocol.ts';
+import {
+  CHAT_ENDPOINT,
+  MAX_HISTORY_MESSAGES,
+  MAX_HISTORY_TEXT_LENGTH,
+  MAX_MESSAGE_LENGTH,
+} from '../../../../shared/chatProtocol.ts';
 import type { ChatService } from '../../chat/chatService.ts';
 import { openEventStream } from '../sse.ts';
 
 const ChatRequestSchema = z.strictObject({
-  sessionToken: z.string().min(1).max(MAX_SESSION_TOKEN_LENGTH).optional(),
+  history: z
+    .array(
+      z.strictObject({
+        role: z.enum(['user', 'assistant']),
+        text: z.string().trim().min(1).max(MAX_HISTORY_TEXT_LENGTH),
+      }),
+    )
+    .max(MAX_HISTORY_MESSAGES)
+    .default([]),
   message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
 });
 

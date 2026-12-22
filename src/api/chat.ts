@@ -4,7 +4,7 @@ export type { ChatErrorCode, ChatStreamEvent, Handoff } from '../../shared/chatP
 
 const CHAT_URL = `${import.meta.env.VITE_CHAT_API_URL ?? ''}${CHAT_ENDPOINT}`;
 
-/** The chat server refused the request before streaming (validation, rate limit, busy session). */
+/** The chat server refused the request before streaming (validation, rate limit). */
 export class ChatRequestError extends Error {
   readonly status: number;
 

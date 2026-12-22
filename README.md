@@ -129,7 +129,6 @@ The site and the chat server deploy together to [AWS Amplify Gen 3](https://aws.
 ```bash
 aws amplifygen3 create --name hollywood-dog-spa   # once: creates the app (the name is in its URL)
 printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e preview -e production
-openssl rand -base64 48 | tr -d '\n' | aws amplifygen3 var set SESSION_SECRET --secret -e preview -e production
 aws amplifygen3 var set TRUST_PROXY 4 -e preview -e production
 aws amplifygen3 deploy                            # to the preview environment; prints its URL
 aws amplifygen3 deploy -e production              # once preview works
