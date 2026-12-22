@@ -2,8 +2,8 @@
 const hourlySlots = (first: number, last: number) =>
   Array.from({ length: last - first + 1 }, (_, i) => `${String(first + i).padStart(2, '0')}:00`);
 
-const WEEKDAY_SLOTS = hourlySlots(9, 18);
-const WEEKEND_SLOTS = hourlySlots(10, 16);
+const WEEKDAY_SLOTS = hourlySlots(9, 16);
+const WEEKEND_SLOTS = hourlySlots(10, 15);
 
 /** Start times offered on each weekday (0 = Sunday). Keep in step with `BUSINESS.hours`. */
 const SLOTS_BY_WEEKDAY: Record<number, readonly string[]> = {

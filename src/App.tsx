@@ -1,4 +1,5 @@
 import Appointment from './features/appointment/Appointment.tsx';
+import Chat from './features/chat/Chat.tsx';
 import Footer from './features/footer/Footer.tsx';
 import Header from './features/header/Header.tsx';
 import Services from './features/services/Services.tsx';
@@ -14,6 +15,7 @@ function App() {
         <Appointment />
       </main>
       <Footer />
+      <Chat />
     </>
   );
 }

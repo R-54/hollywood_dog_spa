@@ -66,6 +66,47 @@
     }
   }
 
+  /* Chat avatar popping up over the edge of the chat window, with a small overshoot. */
+  --animate-peek-up: peek-up 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both;
+
+  @keyframes peek-up {
+    from {
+      opacity: 0;
+      transform: translateY(40%) scale(0.9);
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* Chat launcher hop, to say hello once. */
+  --animate-nudge: nudge 0.9s ease-in-out both;
+
+  @keyframes nudge {
+    20% {
+      transform: translateY(-0.5rem) rotate(-8deg);
+    }
+    40% {
+      transform: translateY(0) rotate(6deg);
+    }
+    60% {
+      transform: translateY(-0.25rem) rotate(-4deg);
+    }
+    80% {
+      transform: translateY(0) rotate(2deg);
+    }
+  }
+
+  /* Small speech bubble appearing next to the chat launcher. */
+  --animate-bubble-in: bubble-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes bubble-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.375rem) scale(0.9);
+    }
+  }
+
 }
 
 /* Page-width wrapper shared by every section. */
