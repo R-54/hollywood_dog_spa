@@ -1,4 +1,4 @@
-import emblem from '../../assets/logo-emblem.png';
+import emblem from '@/assets/logo-emblem.png';
 
 type Props = {
   size?: number;
@@ -12,7 +12,7 @@ type Props = {
 export default function Logo({ size = 40, className = '' }: Props) {
   return (
     <img
-      src={emblem}
+      src={emblem.src}
       alt=""
       width={size}
       height={size}

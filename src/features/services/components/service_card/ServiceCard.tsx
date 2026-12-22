@@ -1,4 +1,4 @@
-import type { Service } from '../../services.ts';
+import type { Service } from '@/features/services/services.ts';
 
 type Props = {
   service: Service;

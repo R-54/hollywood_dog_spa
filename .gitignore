@@ -28,6 +28,8 @@ dist-ssr
 .env.*
 !.env.example
 
-# Build output: the bundled chat server and the Amplify artifact
-server/dist
+# Build output: Next.js and the Amplify artifact
+/.next/
 /.amplify/
+next-env.d.ts
+*.tsbuildinfo

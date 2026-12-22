@@ -3,8 +3,8 @@ import {
   MAX_HISTORY_MESSAGES,
   MAX_HISTORY_TEXT_LENGTH,
   type ChatHistoryMessage,
-} from '../../../shared/chatProtocol.ts';
-import { streamChat, type ChatStreamEvent } from '../chat.ts';
+} from '@/api/chatProtocol.ts';
+import { streamChat, type ChatStreamEvent } from '@/api/chat.ts';
 
 /** True for the error a fetch throws when its request is aborted. */
 export const isAbortError = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';

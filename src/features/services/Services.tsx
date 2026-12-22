@@ -1,4 +1,4 @@
-import { SECTION_IDS } from '../../utils/constants.ts';
+import { SECTION_IDS } from '@/utils/constants.ts';
 import ServiceCard from './components/service_card/ServiceCard.tsx';
 import { SERVICES } from './services.ts';
 

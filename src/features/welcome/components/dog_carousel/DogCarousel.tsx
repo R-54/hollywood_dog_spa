@@ -1,6 +1,8 @@
+'use client';
+
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { useCarousel } from '../../hooks/useCarousel.ts';
-import type { RecentDog } from '../../recentDogs.ts';
+import { useCarousel } from '@/features/welcome/hooks/useCarousel.ts';
+import type { RecentDog } from '@/features/welcome/recentDogs.ts';
 
 type Props = {
   dogs: readonly RecentDog[];

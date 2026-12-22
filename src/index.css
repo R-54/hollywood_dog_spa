@@ -125,8 +125,22 @@
   background-image: linear-gradient(135deg, #b8913f 0%, #a17c34 50%, #8f6d2f 100%);
 }
 
+/* Show an element in one theme only, for content that isn't a color token, such as each theme's logo
+   file. The server can't know the theme, so it renders both and CSS hides one before the first paint. */
+@utility theme-light-only {
+  [data-theme='dark'] & {
+    display: none;
+  }
+}
+
+@utility theme-dark-only {
+  :root:not([data-theme='dark']) & {
+    display: none;
+  }
+}
+
 @layer base {
-  /* Dark theme: set by ThemeProvider (and the inline script in index.html) as data-theme on <html>.
+  /* Dark theme: set by ThemeProvider (and the inline script in app/layout.tsx) as data-theme on <html>.
      Only token values change, so components need no dark: variants. */
   [data-theme='dark'] {
     color-scheme: dark;

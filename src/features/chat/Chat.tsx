@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
 import ChatPanel from './components/chat_panel/ChatPanel.tsx';
 import PoodleSprite from './components/poodle_sprite/PoodleSprite.tsx';

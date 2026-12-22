@@ -1,5 +1,5 @@
-import ButtonLink from '../../../../components/button_link/ButtonLink.tsx';
-import type { ChatAction, ChatRole } from '../../hooks/useChat.ts';
+import ButtonLink from '@/components/button_link/ButtonLink.tsx';
+import type { ChatAction, ChatRole } from '@/features/chat/hooks/useChat.ts';
 
 type Props = {
   role: ChatRole;

@@ -1,4 +1,4 @@
-import { useTheme } from '../../../../stores/theme/useTheme.ts';
+import { useTheme } from '@/stores/theme/useTheme.ts';
 
 /** Switches between the light and dark themes. Shows the icon of the theme it switches to. */
 export default function ThemeToggle() {

@@ -1,4 +1,4 @@
-import type { TimeSlot } from '../../schedule.ts';
+import type { TimeSlot } from '@/domain/schedule.ts';
 
 type Props = {
   /** Times for the chosen day, or `undefined` while no day is chosen. */

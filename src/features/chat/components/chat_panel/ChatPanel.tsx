@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { MAX_MESSAGE_LENGTH, type useChat } from '../../hooks/useChat.ts';
-import { useOnScreenKeyboard } from '../../hooks/useOnScreenKeyboard.ts';
-import { usePoodleAnimation } from '../../hooks/usePoodleAnimation.ts';
-import ChatMessage from '../chat_message/ChatMessage.tsx';
-import PoodleSprite from '../poodle_sprite/PoodleSprite.tsx';
+import { MAX_MESSAGE_LENGTH, type useChat } from '@/features/chat/hooks/useChat.ts';
+import { useOnScreenKeyboard } from '@/features/chat/hooks/useOnScreenKeyboard.ts';
+import { usePoodleAnimation } from '@/features/chat/hooks/usePoodleAnimation.ts';
+import ChatMessage from '@/features/chat/components/chat_message/ChatMessage.tsx';
+import PoodleSprite from '@/features/chat/components/poodle_sprite/PoodleSprite.tsx';
 
 type Props = {
   id: string;
