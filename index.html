@@ -16,6 +16,20 @@
       rel="stylesheet"
     />
     <title>Salón Hollywood Dog Spa</title>
+    <script>
+      // Apply the theme before the first paint so dark mode doesn't flash light.
+      // Same key and rules as src/stores/theme/ThemeProvider.tsx.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

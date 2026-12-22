@@ -9,7 +9,8 @@
   --color-muted: #6f6658; /* secondary text */
   --color-gold: #c49a4c; /* accents: rings, borders, highlights */
   --color-gold-soft: #f5ecda; /* gold-tinted backgrounds */
-  --color-gold-deep: #8f6d2f; /* gold text on light, and filled controls with white text */
+  --color-gold-deep: #8f6d2f; /* gold text, and fills for controls with on-gold text */
+  --color-on-gold: #ffffff; /* text on gold-deep fills */
   --color-danger: #b23a2a;
 
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -37,6 +38,25 @@
 }
 
 @layer base {
+  /* Dark theme: set by ThemeProvider (and the inline script in index.html) as data-theme on <html>.
+     Only token values change, so components need no dark: variants. */
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --color-cream: #15120e;
+    --color-surface: #201b16;
+    --color-line: #3a3128;
+    --color-ink: #f3ece0;
+    --color-muted: #b3a893;
+    --color-gold: #c9a257;
+    --color-gold-soft: #2c2418;
+    --color-gold-deep: #dcb86e;
+    --color-on-gold: #1a150f;
+    --color-danger: #ef7d6b;
+
+    --shadow-card: 0 14px 34px -18px rgb(0 0 0 / 0.7);
+    --shadow-card-hover: 0 22px 44px -18px rgb(0 0 0 / 0.8);
+  }
+
   :root {
     /* Height of the sticky header; sections use it for sizing and anchor offsets. */
     --header-height: 4rem;
