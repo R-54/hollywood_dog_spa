@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ButtonLink from '../../components/button_link/ButtonLink.tsx';
 import Logo from '../../components/logo/Logo.tsx';
 import { BUSINESS, NAV_LINKS, SECTION_IDS } from '../../utils/constants.ts';
+import ThemeToggle from './components/theme_toggle/ThemeToggle.tsx';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -28,23 +29,26 @@ export default function Header() {
           </span>
         </a>
 
-        <button
-          type="button"
-          className="group -mr-2.5 flex size-11 cursor-pointer flex-col justify-center gap-1.5 p-2.5 md:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="site-nav"
-          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:translate-y-2 group-aria-expanded:rotate-45" />
-          <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:opacity-0" />
-          <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:-translate-y-2 group-aria-expanded:-rotate-45" />
-        </button>
+        <div className="flex items-center gap-1 md:order-last md:-mr-2.5">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="group -mr-2.5 flex size-11 cursor-pointer flex-col justify-center gap-1.5 p-2.5 md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="site-nav"
+            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:translate-y-2 group-aria-expanded:rotate-45" />
+            <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:opacity-0" />
+            <span className="block h-0.5 rounded-xs bg-gold-deep transition duration-200 group-aria-expanded:-translate-y-2 group-aria-expanded:-rotate-45" />
+          </button>
+        </div>
 
         <nav
           id="site-nav"
           aria-label="Principal"
-          className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 border-b border-line bg-surface px-5 pt-4 pb-6 shadow-card md:static md:flex md:flex-row md:items-center md:gap-8 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+          className={`${menuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-4 border-b border-line bg-surface px-5 pt-4 pb-6 shadow-card md:static md:mr-4 md:ml-auto md:flex md:flex-row md:items-center md:gap-8 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
         >
           <ul className="flex flex-col md:flex-row md:gap-7">
             {NAV_LINKS.map((link) => (

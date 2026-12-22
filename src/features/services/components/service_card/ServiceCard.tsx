@@ -27,7 +27,7 @@ export default function ServiceCard({ service }: Props) {
 
       <div className="relative -mt-14 flex flex-1 flex-col items-start px-6 pb-6 lg:px-7 lg:pb-7">
         {/* First in the markup so it heads the card for screen readers; shown last. */}
-        <h3 className="order-last mt-auto rounded-full bg-gold-deep px-4 py-1.5 text-base font-semibold text-white">
+        <h3 className="order-last mt-auto rounded-full bg-gold-deep px-4 py-1.5 text-base font-semibold text-on-gold">
           {service.title}
         </h3>
         <p className="mb-5 text-[0.9375rem] leading-relaxed text-muted">{service.description}</p>

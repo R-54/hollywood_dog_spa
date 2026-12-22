@@ -16,7 +16,7 @@ export default function DayPicker({ days, value, onChange, error }: Props) {
         {days.map((day) => (
           <label
             key={day.value}
-            className="flex min-h-18 cursor-pointer flex-col items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-gold/60 has-checked:border-gold-deep has-checked:bg-gold-deep has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-deep"
+            className="flex min-h-18 cursor-pointer flex-col items-center justify-center rounded-xl border border-line bg-surface text-ink transition-colors hover:border-gold/60 has-checked:border-gold-deep has-checked:bg-gold-deep has-checked:text-on-gold has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-deep"
           >
             <input
               type="radio"

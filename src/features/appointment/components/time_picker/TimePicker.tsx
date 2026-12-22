@@ -18,7 +18,7 @@ export default function TimePicker({ slots, value, onChange, error }: Props) {
           {slots.map((slot) => (
             <label
               key={slot.value}
-              className="flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-[0.9375rem] whitespace-nowrap text-ink transition-colors hover:border-gold/60 has-checked:border-gold-deep has-checked:bg-gold-deep has-checked:font-semibold has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-deep"
+              className="flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-[0.9375rem] whitespace-nowrap text-ink transition-colors hover:border-gold/60 has-checked:border-gold-deep has-checked:bg-gold-deep has-checked:font-semibold has-checked:text-on-gold has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-gold-deep"
             >
               <input
                 type="radio"
