@@ -21,7 +21,10 @@ const readText = (data: FormData, name: string) => String(data.get(name) ?? '').
  * valid submission opens WhatsApp with the appointment details for the client to send.
  */
 export function useAppointmentForm() {
-  const [days] = useState(() => getAvailableDays(new Date()));
+  // Keep only the moment the form opened in state and work the days out from it, so the
+  // calendar always reflects the current schedule rules.
+  const [openedAt] = useState(() => new Date());
+  const days = getAvailableDays(openedAt);
   const [day, setDay] = useState('');
   const [time, setTime] = useState('');
   const [errors, setErrors] = useState<Errors>({});

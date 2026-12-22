@@ -12,7 +12,7 @@ The page is built and uses a light, warm theme. `App.tsx` renders `Header`, then
 - **`services`**: one `ServiceCard` per service in `services.ts`. Each card shows a photo, a description, and the service name in a gold pill. There are no prices.
 - **`appointment`**: the booking form (day, time, dog's name, owner's name, phone). There is no backend: a valid submission opens WhatsApp with the details for the customer to send.
 
-Business details (name, contact, address, hours, social links) live in `src/utils/constants.ts`. These, the appointment times in `schedule.ts` and the service descriptions are still placeholders, each marked with a `TODO`. Shared code is in `src/components/` and `src/utils/`, and the theme context (light/dark) is in `src/stores/theme/`. The other folders under Architecture (`api`, `hooks`, `types`) are empty: create files there only when code needs them. There is no router, state library, data-fetching library or test setup, so ask before adding one.
+Business details (name, contact, address, hours, social links) live in `src/utils/constants.ts`. These and the service descriptions are still placeholders, each marked with a `TODO`. The appointment times are in `schedule.ts`: hourly start times every day, kept in step with `BUSINESS.hours`. Shared code is in `src/components/` and `src/utils/`, and the theme context (light/dark) is in `src/stores/theme/`. The other folders under Architecture (`api`, `hooks`, `types`) are empty: create files there only when code needs them. There is no router, state library, data-fetching library or test setup, so ask before adding one.
 
 ## Architecture
 

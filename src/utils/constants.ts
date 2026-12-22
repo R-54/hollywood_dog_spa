@@ -18,9 +18,8 @@ export const BUSINESS = {
     mapUrl: "https://www.google.com/maps",
   },
   hours: [
-    { days: "Lunes a viernes", time: "9:00 – 19:00" },
-    { days: "Sábado", time: "9:00 – 15:00" },
-    { days: "Domingo", time: "Cerrado" },
+    { days: "Lunes a viernes", time: "9:00 – 17:00" },
+    { days: "Sábado y domingo", time: "10:00 – 16:00" },
   ],
   social: {
     instagram: "https://www.instagram.com/",

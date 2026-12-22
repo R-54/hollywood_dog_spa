@@ -1,33 +1,29 @@
-/** Appointment start times ("HH:mm"), on a 24-hour clock. */
-const WEEKDAY_SLOTS = ['09:00', '11:30', '14:00', '16:30'] as const;
+/** Start times ("HH:mm", 24-hour clock) every hour from `first` to `last`, both included. Sessions last about an hour. */
+const hourlySlots = (first: number, last: number) =>
+  Array.from({ length: last - first + 1 }, (_, i) => `${String(first + i).padStart(2, '0')}:00`);
 
-/**
- * Start times offered on each weekday (0 = Sunday). Keep in step with `BUSINESS.hours`.
- *
- * TODO: confirm the appointment times with the client.
- */
+const WEEKDAY_SLOTS = hourlySlots(9, 18);
+const WEEKEND_SLOTS = hourlySlots(10, 16);
+
+/** Start times offered on each weekday (0 = Sunday). Keep in step with `BUSINESS.hours`. */
 const SLOTS_BY_WEEKDAY: Record<number, readonly string[]> = {
-  0: [],
+  0: WEEKEND_SLOTS,
   1: WEEKDAY_SLOTS,
   2: WEEKDAY_SLOTS,
   3: WEEKDAY_SLOTS,
   4: WEEKDAY_SLOTS,
   5: WEEKDAY_SLOTS,
-  6: ['09:00', '11:30'],
+  6: WEEKEND_SLOTS,
 };
 
-/** How many open days the picker offers, starting tomorrow. */
-const DAYS_SHOWN = 5;
-
-const LOCALE = 'es-MX';
-const weekdayFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+export const LOCALE = 'es-MX';
 const longDateFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 const timeFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: true });
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Local calendar date as "YYYY-MM-DD" (`toISOString` would shift it to UTC). */
-const toDateValue = (date: Date) =>
+export const toDateValue = (date: Date) =>
   [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 
 const formatTime = (slot: string) => {
@@ -35,26 +31,33 @@ const formatTime = (slot: string) => {
   return timeFormat.format(new Date(2000, 0, 1, hours, minutes));
 };
 
-/** The next open days after `from`, each with its bookable times. */
-export function getAvailableDays(from: Date) {
-  const days = [];
-  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+/** Minutes since midnight for a "HH:mm" slot. */
+const toMinutes = (slot: string) => {
+  const [hours, minutes] = slot.split(':').map(Number);
+  return hours * 60 + minutes;
+};
 
-  while (days.length < DAYS_SHOWN) {
-    const slots = SLOTS_BY_WEEKDAY[date.getDay()];
-    if (slots.length > 0) {
-      days.push({
-        value: toDateValue(date),
-        weekday: capitalize(weekdayFormat.format(date).replace('.', '')),
-        dayOfMonth: date.getDate(),
-        label: capitalize(longDateFormat.format(date)),
-        slots: slots.map((slot) => ({ value: slot, label: formatTime(slot) })),
-      });
-    }
-    date.setDate(date.getDate() + 1);
-  }
+/**
+ * Every calendar day from today through the last day of next month, each with the times
+ * still bookable on it. Closed days, and today once its last time has passed, have no slots.
+ */
+export function getAvailableDays(now: Date) {
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  // Day 0 of the month after next is the last day of next month.
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+  const dayCount = lastDay.getDate() + new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
 
-  return days;
+  return Array.from({ length: dayCount }, (_, offset) => {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+    const slots = SLOTS_BY_WEEKDAY[date.getDay()].filter((slot) => offset > 0 || toMinutes(slot) > nowMinutes);
+
+    return {
+      value: toDateValue(date),
+      isToday: offset === 0,
+      label: capitalize(longDateFormat.format(date)),
+      slots: slots.map((slot) => ({ value: slot, label: formatTime(slot) })),
+    };
+  });
 }
 
 export type AvailableDay = ReturnType<typeof getAvailableDays>[number];
