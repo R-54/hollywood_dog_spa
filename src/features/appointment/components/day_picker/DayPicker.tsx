@@ -3,7 +3,7 @@ import ArrowIcon from '../../../../components/arrow_icon/ArrowIcon.tsx';
 import { capitalize, LOCALE, toDateValue, type AvailableDay } from '../../schedule.ts';
 
 type Props = {
-  /** Every day in the booking window, in order. Days without slots are shown but can't be chosen. */
+  /** Every day in the booking window, in order. Days without slots are shown but can't be chosen; holidays are listed under the calendar. */
   days: readonly AvailableDay[];
   value: string;
   onChange: (value: string) => void;
@@ -51,6 +51,7 @@ export default function DayPicker({ days, value, onChange, error }: Props) {
   const monthKey = months[monthIndex];
   const [year, month] = monthKey.split('-').map(Number);
   const monthLabel = capitalize(monthFormat.format(new Date(year, month - 1, 1)));
+  const monthHolidays = days.filter((day) => day.holiday && toMonthKey(day.value) === monthKey);
 
   return (
     <fieldset aria-describedby={error ? 'appointment-day-error' : undefined}>
@@ -106,6 +107,7 @@ export default function DayPicker({ days, value, onChange, error }: Props) {
                 <span
                   key={dayValue}
                   aria-hidden="true"
+                  title={day?.holiday ? `Cerrado: ${day.holiday}` : undefined}
                   className={`flex aspect-square items-center justify-center rounded-lg text-[0.9375rem] text-muted/50 ${day ? 'line-through' : ''}`}
                 >
                   {date.getDate()}
@@ -135,6 +137,15 @@ export default function DayPicker({ days, value, onChange, error }: Props) {
             );
           })}
         </div>
+        {monthHolidays.length > 0 && (
+          <ul className="mt-3 flex flex-col gap-1 text-sm text-muted">
+            {monthHolidays.map((day) => (
+              <li key={day.value}>
+                Cerrado el {day.label.toLowerCase()}: {day.holiday}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {error && (

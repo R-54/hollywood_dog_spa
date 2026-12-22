@@ -1,31 +1,5 @@
-/**
- * Business details shown across the site.
- *
- * TODO: the contact details, address, hours and social links below are
- * placeholders. Replace them with the client's real information before launch.
- */
-export const BUSINESS = {
-  name: "Salón Hollywood Dog Spa",
-  shortName: "SHDS",
-  tagline: "Calidad, Seguridad, Confianza",
-  description:
-    "Grooming, baños especializados y cortes de estilo para tu perrito, con el cuidado y el cariño que merece.",
-  phone: { display: "+52 55 0000 0000", href: "tel:+525500000000" },
-  whatsapp: { display: "WhatsApp", href: "https://wa.me/525500000000" },
-  email: "contacto@ejemplo.com",
-  address: {
-    lines: ["Calle Ejemplo 123, Col. Centro", "Ciudad de México, CP 00000"],
-    mapUrl: "https://www.google.com/maps",
-  },
-  hours: [
-    { days: "Lunes a viernes", time: "9:00 – 17:00" },
-    { days: "Sábado y domingo", time: "10:00 – 16:00" },
-  ],
-  social: {
-    instagram: "https://www.instagram.com/",
-    facebook: "https://www.facebook.com/",
-  },
-} as const;
+/** Business details (name, contact, address, hours, social links), shared with the chat server. */
+export { BUSINESS } from '../../shared/business.ts';
 
 /** DOM ids of the page sections, used as anchor targets by the navigation. */
 export const SECTION_IDS = {
