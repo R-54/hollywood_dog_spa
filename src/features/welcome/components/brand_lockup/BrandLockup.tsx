@@ -33,7 +33,7 @@ export default function BrandLockup({ alt, className = '' }: Props) {
       src={large}
       srcSet={`${small} ${WIDTH / 2}w, ${large} ${WIDTH}w`}
       // Matches the layout in Welcome.tsx: the left column on large screens, at most 35rem on tablets,
-      // and 1.5 times the welcome photo's width (--welcome-media-w) on phones, at most 30rem.
+      // and --welcome-lockup-w (index.css) on phones, at most 30rem.
       sizes="(min-width: 1024px) 500px, (min-width: 640px) 560px, 480px"
       width={WIDTH}
       height={HEIGHT}

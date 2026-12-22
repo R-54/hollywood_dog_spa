@@ -50,7 +50,7 @@ export default function DogCarousel({ dogs }: Props) {
     <section
       aria-roledescription="carrusel"
       aria-label="Perritos consentidos recientemente"
-      // On phones the slide width follows the screen height, and the brand lockup scales with it (see --welcome-media-w in index.css).
+      // On phones the slide width follows the screen height (see --welcome-media-w in index.css).
       className="w-full [--slide-w:var(--welcome-media-w)] sm:[--slide-w:20rem] lg:[--slide-w:21rem]"
       onKeyDown={handleKeyDown}
     >
