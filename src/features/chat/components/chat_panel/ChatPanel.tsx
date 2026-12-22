@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import Logo from '../../../../components/logo/Logo.tsx';
 import { MAX_MESSAGE_LENGTH, type useChat } from '../../hooks/useChat.ts';
+import { usePoodleAnimation } from '../../hooks/usePoodleAnimation.ts';
 import ChatMessage from '../chat_message/ChatMessage.tsx';
+import PoodleSprite from '../poodle_sprite/PoodleSprite.tsx';
 
 type Props = {
   id: string;
@@ -19,12 +20,24 @@ const ICON_PROPS = {
   'aria-hidden': true,
 } as const;
 
-/** The open chat window: header, conversation and message box. */
+/**
+ * The open chat window: header, conversation and message box, with the poodle avatar peeking
+ * over its top edge and reacting to the conversation.
+ */
 export default function ChatPanel({ id, chat, onClose }: Props) {
   const { messages, isReplying, sendMessage } = chat;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const poodle = usePoodleAnimation(isReplying ? 'thinking' : draft.trim() ? 'listening' : 'idle', 'greet');
+
+  // React when a reply arrives. The greeting is already on screen when the window opens.
+  const lastMessage = messages[messages.length - 1];
+  const [seenMessageId, setSeenMessageId] = useState(lastMessage.id);
+  if (lastMessage.id !== seenMessageId) {
+    setSeenMessageId(lastMessage.id);
+    if (lastMessage.role === 'assistant') poodle.play('delighted');
+  }
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -36,7 +49,10 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (sendMessage(draft)) setDraft('');
+    if (sendMessage(draft)) {
+      setDraft('');
+      poodle.play('heard');
+    }
   };
 
   return (
@@ -44,10 +60,18 @@ export default function ChatPanel({ id, chat, onClose }: Props) {
       id={id}
       role="dialog"
       aria-labelledby={`${id}-title`}
-      className="fixed inset-x-3 bottom-24 z-40 flex h-[min(34rem,calc(100svh-var(--header-height)-7.5rem))] origin-bottom-right animate-fade-in-up flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card-hover motion-reduce:animate-none sm:inset-x-auto sm:right-6 sm:w-96"
+      className="fixed inset-x-3 bottom-26 z-40 flex h-[min(34rem,calc(100svh-var(--header-height)-12.5rem))] origin-bottom-right animate-fade-in-up flex-col rounded-2xl border border-line bg-surface shadow-card-hover motion-reduce:animate-none sm:inset-x-auto sm:right-12 sm:bottom-32 sm:h-[min(34rem,calc(100svh-var(--header-height)-14rem))] sm:w-96"
     >
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <Logo size={36} />
+      {/* The ledge in the art (87.9% down the frame) sits on the window's top border, so the
+          dog peeks over it with its paws resting on the edge. */}
+      <div className="pointer-events-none absolute bottom-full left-4 z-10 h-24 translate-y-[12.1%]">
+        <PoodleSprite
+          frame={poodle.frame}
+          className="h-full origin-bottom animate-peek-up motion-reduce:animate-none"
+        />
+      </div>
+
+      <header className="flex items-center gap-3 rounded-t-2xl border-b border-line px-4 pt-4 pb-3">
         <div className="min-w-0 flex-1">
           <h2 id={`${id}-title`} className="font-display text-lg leading-tight font-semibold text-ink">
             Asistente virtual
