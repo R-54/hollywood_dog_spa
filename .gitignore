@@ -33,3 +33,6 @@ dist-ssr
 /.amplify/
 next-env.d.ts
 *.tsbuildinfo
+
+.secrets/
+/amplify.local.json

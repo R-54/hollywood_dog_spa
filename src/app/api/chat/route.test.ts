@@ -85,6 +85,7 @@ describe('POST /api/chat', () => {
     const handoff = {
       whatsappUrl: 'https://wa.me/525500000000?text=hola',
       summary: { dayLabel: 'Lunes, 28 de diciembre', timeLabel: '10:00 a.m.', dogName: 'Toby', ownerName: 'Ana', phone: '5512345678' },
+      request: { date: '2026-12-28', time: '10:00', dogName: 'Toby', ownerName: 'Ana', phone: '5512345678' },
     };
     runTurn.mockImplementation(async (_conversation, callbacks) => {
       callbacks.onHandoff(handoff);

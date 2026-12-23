@@ -5,10 +5,11 @@ import type { Booking } from '@/features/appointment/hooks/useAppointmentForm.ts
 
 type Props = {
   booking: Booking;
+  onOpenWhatsApp: () => void;
   onReset: () => void;
 };
 
-export default function BookingSent({ booking, onReset }: Props) {
+export default function BookingSent({ booking, onOpenWhatsApp, onReset }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // The form this panel replaces had focus; move it here so screen readers announce the result.
@@ -42,7 +43,13 @@ export default function BookingSent({ booking, onReset }: Props) {
       </dl>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <ButtonLink href={booking.whatsappUrl} target="_blank" rel="noopener noreferrer" className="sm:flex-1">
+        <ButtonLink
+          href={booking.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onOpenWhatsApp}
+          className="sm:flex-1"
+        >
           Abrir WhatsApp
         </ButtonLink>
         <Button variant="outline" onClick={onReset} className="sm:flex-1">

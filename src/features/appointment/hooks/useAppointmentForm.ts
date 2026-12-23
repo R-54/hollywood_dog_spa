@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import type { AppointmentRequest } from '@/api/appointments.ts';
+import { useAppointmentRecorder } from '@/api/hooks/useAppointmentRecorder.ts';
 import { buildBookingMessage, buildWhatsAppUrl, isValidPhone } from '@/domain/whatsapp.ts';
 import { getAvailableDays } from '@/domain/schedule.ts';
 
@@ -12,13 +14,17 @@ export type Booking = {
   ownerName: string;
   phone: string;
   whatsappUrl: string;
+  /** The idempotency key that records this booking once, however many times WhatsApp is opened. */
+  requestId: string;
+  request: AppointmentRequest;
 };
 
 const readText = (data: FormData, name: string) => String(data.get(name) ?? '').trim();
 
 /**
- * State and validation for the appointment form. There is no booking backend yet, so a
- * valid submission opens WhatsApp with the appointment details for the client to send.
+ * State and validation for the appointment form. A valid submission opens WhatsApp with the
+ * appointment details for the client to send, and records the request for the salon; opening
+ * WhatsApp again from the confirmation (`openWhatsApp`) records it under the same key.
  */
 export function useAppointmentForm() {
   // Keep only the moment the form opened in state and work the days out from it, so the
@@ -29,6 +35,7 @@ export function useAppointmentForm() {
   const [time, setTime] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [booking, setBooking] = useState<Booking | null>(null);
+  const { record } = useAppointmentRecorder();
 
   const selectedDay = days.find((d) => d.value === day);
 
@@ -76,8 +83,18 @@ export function useAppointmentForm() {
       buildBookingMessage({ dayLabel: selectedDay.label, timeLabel: slot.label, dogName, ownerName, phone }),
     );
 
+    const requestId = crypto.randomUUID();
+    const request: AppointmentRequest = { date: selectedDay.value, time: slot.value, dogName, ownerName, phone, source: 'form' };
+
+    // Open WhatsApp first and synchronously, inside the click, or the popup blocker stops it.
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    setBooking({ dayLabel: selectedDay.label, timeLabel: slot.label, dogName, ownerName, phone, whatsappUrl });
+    record(requestId, request);
+    setBooking({ dayLabel: selectedDay.label, timeLabel: slot.label, dogName, ownerName, phone, whatsappUrl, requestId, request });
+  };
+
+  /** The confirmation's "Abrir WhatsApp" link was clicked: the link opens WhatsApp itself. */
+  const openWhatsApp = () => {
+    if (booking) record(booking.requestId, booking.request);
   };
 
   const reset = () => {
@@ -87,5 +104,5 @@ export function useAppointmentForm() {
     setBooking(null);
   };
 
-  return { days, day, time, selectedDay, errors, booking, selectDay, selectTime, clearError, submit, reset };
+  return { days, day, time, selectedDay, errors, booking, selectDay, selectTime, clearError, submit, openWhatsApp, reset };
 }

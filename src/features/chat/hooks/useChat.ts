@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MAX_MESSAGE_LENGTH } from '@/api/chatProtocol.ts';
+import { useAppointmentRecorder } from '@/api/hooks/useAppointmentRecorder.ts';
 import { isAbortError, useChatStream } from '@/api/hooks/useChatStream.ts';
 import { BUSINESS } from '@/domain/business.ts';
 
@@ -7,8 +8,11 @@ export { MAX_MESSAGE_LENGTH };
 
 export type ChatRole = 'user' | 'assistant';
 
-/** A link shown as a button under a message, such as the one that sends a booking on WhatsApp. */
-export type ChatAction = { label: string; href: string };
+/**
+ * A link shown as a button under a message, such as the one that sends a booking on WhatsApp.
+ * `onClick` runs as the link opens, without stopping it.
+ */
+export type ChatAction = { label: string; href: string; onClick?: () => void };
 
 export type ChatMessage = {
   id: number;
@@ -32,6 +36,7 @@ export function useChat() {
   const [isReplying, setIsReplying] = useState(false);
   const [nextId, setNextId] = useState(1);
   const chatStream = useChatStream();
+  const { record } = useAppointmentRecorder();
 
   /** Sends the visitor's message. Returns false when there is nothing to send. */
   const sendMessage = (rawText: string) => {
@@ -63,12 +68,20 @@ export function useChat() {
           case 'delta':
             updateReply((message) => ({ ...message, text: message.text + event.text }));
             break;
-          case 'handoff':
+          case 'handoff': {
+            // One key per booking: every click on its button records it once.
+            const requestId = crypto.randomUUID();
+            const request = { ...event.handoff.request, source: 'chat' as const };
             updateReply((message) => ({
               ...message,
-              action: { label: 'Enviar por WhatsApp', href: event.handoff.whatsappUrl },
+              action: {
+                label: 'Enviar por WhatsApp',
+                href: event.handoff.whatsappUrl,
+                onClick: () => record(requestId, request),
+              },
             }));
             break;
+          }
           case 'error':
             showError(event.message);
             break;

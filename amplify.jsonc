@@ -1,12 +1,20 @@
 {
-  // Amplify Gen 3: the Next.js app (pages and the chat API under /api) deploys as one app, on one domain.
+  // Amplify Gen 3: the Next.js app (pages and the API routes under /api) deploys as one app, on one domain.
   // The app name is the <name> in its <name>.amplify.app URL: change it before the first deploy.
   "name": "hollywood-dog-spa",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
   "deploy": {
     "install": "npm ci",
     // The Next.js adapter runs the `build` script (`next build`) and packages the result into .amplify/:
-    // static files go to the CDN, server routes (the chat API) to on-demand functions.
+    // static files go to the CDN, server routes (the APIs) to on-demand functions.
     "build": "npx @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
-  }
+  },
+  // The managed Postgres backend: its schema is the SQL files in migrations/, applied by `deploy`
+  // (and by `aws amplifygen3 local run` on the local stack). Server code reaches it through
+  // @aws-amplifygen3/db-js; the browser never does.
+  "backend": {}
 }
