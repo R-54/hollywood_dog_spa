@@ -2,8 +2,8 @@
  * Business details used by the website and the chat assistant's server. Plain data with no
  * imports, so it runs in the browser and in Node.
  *
- * TODO: the phone, WhatsApp and hours below are placeholders.
- * Replace them with the client's real information before launch.
+ * TODO: the hours below are placeholders.
+ * Replace them with the client's real hours before launch.
  */
 const MAP_QUERY = encodeURIComponent('Av. Francisco Sarabia 1512, Tampico, Tamaulipas');
 
@@ -13,8 +13,8 @@ export const BUSINESS = {
   tagline: 'Calidad, Seguridad, Confianza',
   description:
     'Grooming, baños especializados y cortes de estilo para tu perrito, con el cuidado y el cariño que merece.',
-  phone: { display: '+52 55 0000 0000', href: 'tel:+525500000000' },
-  whatsapp: { display: 'WhatsApp', href: 'https://wa.me/525500000000' },
+  phone: { display: '+52 833 292 3057', href: 'tel:+528332923057' },
+  whatsapp: { display: 'WhatsApp', href: 'https://wa.me/528332923057' },
   email: 'dogspasalonhollywood@gmail.com',
   address: {
     lines: ['Av. Francisco Sarabia 1512', 'Tampico, Tamaulipas'],
