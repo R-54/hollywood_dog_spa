@@ -98,9 +98,9 @@ export function createTools({ now, onHandoff }: ToolContext) {
     inputSchema: z.strictObject({
       date: dateValueSchema.describe('Día de la cita, "YYYY-MM-DD".'),
       time: timeValueSchema.describe('Hora de inicio, "HH:mm" en 24 horas, tal como la da get_availability.'),
-      dog_name: z.string().trim().min(1).max(60).describe('Nombre del perrito.'),
-      owner_name: z.string().trim().min(1).max(80).describe('Nombre del dueño.'),
-      phone: z.string().trim().min(1).max(25).describe('Teléfono del dueño, tal como lo escribió.'),
+      dog_name: z.string().trim().min(1).max(60).describe('Nombre de tu perrito o perrita.'),
+      owner_name: z.string().trim().min(1).max(80).describe('Tu nombre.'),
+      phone: z.string().trim().min(1).max(25).describe('Teléfono, tal como lo escribiste.'),
       service_id: z.enum(SERVICE_IDS).optional().describe('Servicio elegido, si el cliente eligió uno.'),
     }),
     eager_input_streaming: true,

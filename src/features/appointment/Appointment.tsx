@@ -47,7 +47,7 @@ export default function Appointment() {
             <TimePicker slots={selectedDay?.slots} value={time} onChange={selectTime} error={errors.time} />
 
             <TextField
-              label="3. Nombre del perrito"
+              label="3. Nombre de tu perrito o perrita"
               name="dogName"
               placeholder="Ej. Toby"
               autoComplete="off"
@@ -57,7 +57,7 @@ export default function Appointment() {
             />
             <div className="grid gap-7 sm:grid-cols-2 sm:gap-5">
               <TextField
-                label="4. Nombre del dueño"
+                label="4. Tu nombre"
                 name="ownerName"
                 placeholder="Ej. Carlos Gómez"
                 autoComplete="name"
