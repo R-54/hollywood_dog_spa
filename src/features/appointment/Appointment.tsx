@@ -11,7 +11,7 @@ import TimePicker from './components/time_picker/TimePicker.tsx';
 import { useAppointmentForm } from './hooks/useAppointmentForm.ts';
 
 export default function Appointment() {
-  const { days, day, time, selectedDay, errors, booking, selectDay, selectTime, clearError, submit, reset } =
+  const { days, day, time, selectedDay, errors, booking, selectDay, selectTime, clearError, submit, openWhatsApp, reset } =
     useAppointmentForm();
 
   return (
@@ -40,7 +40,7 @@ export default function Appointment() {
         </header>
 
         {booking ? (
-          <BookingSent booking={booking} onReset={reset} />
+          <BookingSent booking={booking} onOpenWhatsApp={openWhatsApp} onReset={reset} />
         ) : (
           <form className="flex flex-col gap-7" onSubmit={submit} noValidate>
             <DayPicker days={days} value={day} onChange={selectDay} error={errors.day} />

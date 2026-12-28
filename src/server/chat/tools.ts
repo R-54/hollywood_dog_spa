@@ -2,7 +2,7 @@ import 'server-only';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { SERVICE_CATALOG } from '@/domain/business.ts';
-import { parseDateValue } from '@/domain/calendar.ts';
+import { findBookableSlot } from '@/domain/booking.ts';
 import type { Handoff } from '@/api/chatProtocol.ts';
 import { formatTime, getAvailableDays, getSalonNow, type AvailableDay } from '@/domain/schedule.ts';
 import { buildBookingMessage, buildWhatsAppUrl, isValidPhone, PHONE_DIGITS } from '@/domain/whatsapp.ts';
@@ -43,33 +43,6 @@ const describeDay = (day: AvailableDay) => ({
     ? { abierto: true, horarios: day.slots.map((slot) => slot.value) }
     : { abierto: false, motivo: closedReason(day) }),
 });
-
-/** The bookable day and slot for a date and time, or an error the model can explain to the visitor. */
-function findSlot(date: string, time: string, now: Date) {
-  if (!parseDateValue(date)) throw new Error(`La fecha ${date} no existe.`);
-
-  const calendar = getAvailableDays(now);
-  const day = calendar.find((candidate) => candidate.value === date);
-  if (!day) {
-    const today = calendar[0];
-    throw new Error(
-      today && date < today.value
-        ? 'Esa fecha ya pasó.'
-        : `Solo se pueden agendar citas hasta el ${calendar.at(-1)?.label ?? 'próximo mes'}.`,
-    );
-  }
-  if (day.holiday) throw new Error(`El salón está cerrado el ${day.label} por ${day.holiday}.`);
-  if (day.slots.length === 0) {
-    throw new Error(day.isToday ? 'Ya no quedan horarios para hoy.' : `El salón está cerrado el ${day.label}.`);
-  }
-
-  const slot = day.slots.find((candidate) => candidate.value === time);
-  if (!slot) {
-    const open = day.slots.map((candidate) => candidate.value).join(', ');
-    throw new Error(`Las ${time} no es un horario disponible el ${day.label}. Horarios disponibles: ${open}.`);
-  }
-  return { day, slot };
-}
 
 /** The tools for one visitor message, in a fixed order so their definitions stay in the prompt cache. */
 export function createTools({ now, onHandoff }: ToolContext) {
@@ -132,7 +105,7 @@ export function createTools({ now, onHandoff }: ToolContext) {
     }),
     eager_input_streaming: true,
     run: (input) => {
-      const { day, slot } = findSlot(input.date, input.time, now());
+      const { day, slot } = findBookableSlot(input.date, input.time, now());
       if (!isValidPhone(input.phone)) {
         throw new Error(`El teléfono debe tener entre ${PHONE_DIGITS.min} y ${PHONE_DIGITS.max} dígitos.`);
       }
@@ -146,7 +119,18 @@ export function createTools({ now, onHandoff }: ToolContext) {
         phone: input.phone,
         ...(service ? { service } : {}),
       };
-      onHandoff({ whatsappUrl: buildWhatsAppUrl(buildBookingMessage(summary)), summary });
+      onHandoff({
+        whatsappUrl: buildWhatsAppUrl(buildBookingMessage(summary)),
+        summary,
+        request: {
+          date: input.date,
+          time: input.time,
+          dogName: input.dog_name,
+          ownerName: input.owner_name,
+          phone: input.phone,
+          ...(input.service_id ? { serviceId: input.service_id } : {}),
+        },
+      });
 
       return (
         'Listo: el cliente ya ve el botón "Enviar por WhatsApp" con estos datos. ' +

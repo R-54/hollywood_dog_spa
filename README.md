@@ -4,9 +4,11 @@ Single-page website for **Salón Hollywood Dog Spa**, a dog grooming salon, with
 
 - **Inicio**: the welcome section, with a photo carousel of recently groomed dogs.
 - **Servicios**: one card per service (grooming, baths, haircuts).
-- **Citas**: an appointment form. There is no booking database: a valid form opens WhatsApp with the appointment details, ready for the customer to send to the salon. Holidays are shown as closed days.
+- **Citas**: an appointment form. A valid form opens WhatsApp with the appointment details, ready for the customer to send to the salon, and records the request in the salon's database. Holidays are shown as closed days.
 
-A floating **chat** button opens an assistant powered by Claude. It answers questions about the salon (services, address, hours) and helps book appointments: it checks the schedule, then shows a button that sends the request to the salon on WhatsApp, where staff confirm it.
+A floating **chat** button opens an assistant powered by Claude. It answers questions about the salon (services, address, hours) and helps book appointments: it checks the schedule, then shows a button that sends the request to the salon on WhatsApp, where staff confirm it. Clicking that button records the request too.
+
+Each recorded request is a row in `appointment_requests`, in the app's Amplify Postgres database (`POST /api/appointments`). The page sends every booking with an idempotency key, so retries and repeated clicks record it once. Recording never holds up WhatsApp: if the database is down, the booking still reaches the salon there.
 
 ## Tech stack
 
@@ -14,6 +16,7 @@ A floating **chat** button opens an assistant powered by Claude. It answers ques
 - [Tailwind CSS v4](https://tailwindcss.com), with the theme defined in `src/index.css`
 - ESLint and [Vitest](https://vitest.dev)
 - Chat API (`src/app/api/chat/` and `src/server/`): a Next.js route handler with the [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) and [Zod](https://zod.dev)
+- Appointments API (`src/app/api/appointments/`): the Amplify Gen 3 backend's managed PostgreSQL, through `@aws-amplifygen3/db-js` and `pg`. The schema is the SQL in `migrations/`.
 
 There is no state or data-fetching library.
 
@@ -120,9 +123,13 @@ The app deploys to [AWS Amplify Gen 3](https://aws.amazon.com/amplify/), as conf
 aws amplifygen3 create --name hollywood-dog-spa   # once: creates the app (the name is in its URL)
 printf %s "$ANTHROPIC_API_KEY" | aws amplifygen3 var set ANTHROPIC_API_KEY --secret -e preview -e production
 aws amplifygen3 var set TRUST_PROXY_HOPS 4 -e preview -e production
-aws amplifygen3 deploy                            # to the preview environment; prints its URL
+aws amplifygen3 deploy                            # to the preview environment; prints its URL (the first one also creates the database)
 aws amplifygen3 deploy -e production              # once preview works
 ```
+
+Each deploy applies new files in `migrations/` to that environment's database; production gets its own, empty one. To look at the stored requests: `aws amplifygen3 db query "select * from appointment_requests order by created_at desc limit 20" -e <env>`.
+
+To run the database locally, start Docker, then run `aws amplifygen3 local run` (it applies the migrations and starts the dev server). `npm run dev` alone works too, without recording requests: the API answers 503 and the page carries on.
 
 Settings take effect on the next deploy. Logs: `aws amplifygen3 logs -e <env>`. To deploy on every push instead, connect the GitHub repository: `aws amplifygen3 app edit --git . --git-branch main`.
 

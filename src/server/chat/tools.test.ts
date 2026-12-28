@@ -89,6 +89,15 @@ describe('prepare_appointment', () => {
       phone: '55 1234 5678',
       service: 'Baños',
     });
+    // The values the page records with the appointments API.
+    expect(handoff.request).toEqual({
+      date: '2026-12-28',
+      time: '10:00',
+      dogName: 'Toby',
+      ownerName: 'Carlos Gómez',
+      phone: '55 1234 5678',
+      serviceId: 'banos',
+    });
 
     const url = new URL(handoff.whatsappUrl);
     expect(`${url.origin}${url.pathname}`).toBe(BUSINESS.whatsapp.href);

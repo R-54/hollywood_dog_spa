@@ -4,6 +4,8 @@
  * (the SSE `event` field is its `type`, and `data` the JSON of the whole event).
  */
 
+import type { AppointmentRequest } from './appointmentsProtocol.ts';
+
 export const CHAT_ENDPOINT = '/api/chat';
 
 /** The longest message a visitor can send. */
@@ -27,9 +29,14 @@ export type ChatRequest = {
   message: string;
 };
 
-/** A booking ready to send: the visitor opens `whatsappUrl` to send it to the salon. */
+/**
+ * A booking ready to send: the visitor opens `whatsappUrl` to send it to the salon, and the page
+ * records `request` with the appointments API (src/api/appointmentsProtocol.ts) as they do.
+ */
 export type Handoff = {
   whatsappUrl: string;
+  /** The booking's values, as the appointments API takes them. */
+  request: Omit<AppointmentRequest, 'source'>;
   summary: {
     dayLabel: string;
     timeLabel: string;

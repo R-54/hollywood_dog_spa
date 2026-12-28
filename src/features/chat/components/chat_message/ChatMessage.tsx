@@ -27,7 +27,7 @@ export default function ChatMessage({ role, text, action }: Props) {
         </p>
       )}
       {action && (
-        <ButtonLink href={action.href} target="_blank" rel="noopener noreferrer" size="sm">
+        <ButtonLink href={action.href} target="_blank" rel="noopener noreferrer" onClick={action.onClick} size="sm">
           {action.label}
         </ButtonLink>
       )}
